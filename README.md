@@ -1,59 +1,81 @@
 # Anomaly Detection for Data Quality Monitoring
 
-An anomaly detection project investigating machine learning approaches
-for detecting data quality issues in distributed data systems.
+Practical part of a diploma thesis on detecting data-quality anomalies in distributed data systems.
+It compares a traditional rule-based baseline (Great Expectations plus statistical rules) with three
+unsupervised ML detectors (Isolation Forest, Local Outlier Factor, autoencoder). The comparison runs on
+e-commerce transactions from the Olist dataset, reshaped into a simulated multi-service pipeline with
+labeled, injected anomalies.
 
-The project compares traditional rule-based data quality checks with
-machine learning-based anomaly detection methods using DuckDB and
-Google BigQuery.
+## Research question
 
-## Research Question
+How effectively can machine-learning algorithms detect data-quality anomalies compared with traditional
+rule-based approaches, and for which anomaly types is each approach better suited?
 
-How effectively can machine learning algorithms detect data quality
-anomalies compared with traditional rule-based approaches?
+## Pipeline
 
-## Anomaly Types
+```text
+Olist CSVs ──> 4 source services (DuckDB schemas) ──ETL──> central landing table ──> clean reference
+               src_orders, src_customers,                warehouse.fact_order_items   (frozen, 110,151 rows)
+               src_catalog, src_payments                                                    │
+                                                                                            ▼
+                       labeled anomaly injection (19 record-level subtypes, 4 drift types, rate x seed)
+                                                                                            │
+         ┌──────────────────────────────────────────┬───────────────────────────────────────┤
+         ▼                                          ▼                                       ▼
+ Rule baseline (GX 1.x + z/modz/IQR)   ML: Isolation Forest, LOF, AE        Track B: weekly batch drift
+         └─────────────────── evaluation: P / R / F1 / ROC-AUC / PR-AUC, recall per subtype ─┘
+                                 same rules as SQL on DuckDB and BigQuery (equivalence check)
+```
 
-The project focuses on five types of data quality anomalies:
+Two evaluation tracks (see `docs/decisions.md`):
+- **Track A, record level:** missing values, duplicates, schema and integrity violations, outliers.
+- **Track B, batch level:** drift in weekly batches, measured against a paired no-drift control.
 
-- Missing values
-- Duplicate records
-- Schema violations
-- Statistical/value outliers
-- Data drift
+## Quick start
 
-## Methods
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
+# data: Olist from Kaggle into data/raw/ (public download, no token needed for the zip)
+curl -L -o /tmp/olist.zip https://www.kaggle.com/api/v1/datasets/download/olistbr/brazilian-ecommerce
+unzip /tmp/olist.zip -d data/raw
 
-The following approaches will be compared:
+.venv/bin/python -m dq.etl --reingest                   # Phase 2-4: sources, central table, clean reference
+.venv/bin/python scripts/make_dataset.py --rate 0.05 --seed 1 --to-duckdb   # Phase 5: one dirty dataset
+.venv/bin/pytest                                        # injector tests
+.venv/bin/python scripts/tune.py                        # hyperparameters on the independent seed-0 injection
+.venv/bin/python scripts/run_track_a.py                 # record-level experiments (~1 h)
+.venv/bin/python scripts/run_track_b.py                 # drift experiments
+.venv/bin/python scripts/bigquery_check.py [--project P] # rule equivalence GX vs DuckDB (vs BigQuery)
+.venv/bin/python scripts/make_report.py                 # thesis tables and figures
+```
 
-### Rule-based methods
-- Data completeness checks
-- Uniqueness checks
-- Validity checks
-- Consistency checks
+## Repository layout
 
-### Machine learning methods
-- Isolation Forest
-- Local Outlier Factor
-- Autoencoder
+```text
+configs/          injection, drift and experiment configs; tuned_params.yaml is generated
+docs/             decisions.md (design log), natural_issues.md (profiling), PROGRESS.md (status + findings)
+notebooks/        01_profiling.ipynb
+sql/duckdb/       ETL and clean-reference SQL; generated rule SQL
+sql/bigquery/     generated BigQuery rule SQL
+src/dq/
+  ingest.py       raw CSV -> 4 source-service schemas
+  etl.py          central table + clean reference
+  inject/         missing.py, duplicates.py, schema.py, outliers.py, drift.py
+  rules/          GX suite, learned rule profile, SQL rule generator
+  features.py     feature engineering for the ML detectors
+  models/         iforest.py, lof.py, autoencoder.py
+  drift_detect.py batch-level drift detectors
+  evaluate.py     metrics
+scripts/          make_dataset, tune, run_track_a, run_track_b, bigquery_check, make_report
+results/          tables/*.md, figures/*.png, track_a/, track_b/, bigquery/
+tests/            injector unit tests
+```
 
 ## Technologies
 
-- Python
-- SQL
-- DuckDB
-- Google BigQuery
-- scikit-learn
-- PyTorch / TensorFlow
-- Great Expectations
+Python 3.12, DuckDB, Google BigQuery, Great Expectations 1.x, scikit-learn, PyTorch, pandas.
+Exact versions are in `requirements.txt` and in every `results/*/run_info.json`.
 
-## Project Structure
+## Data licence
 
-```text
-├── data/           # Datasets (not tracked by Git)
-├── notebooks/      # Exploratory analysis and experiments
-├── src/            # Main Python source code
-├── sql/            # SQL queries for DuckDB and BigQuery
-├── tests/          # Tests
-├── configs/        # Configuration files
-└── scripts/        # Utility scripts
+Olist Brazilian E-Commerce Public Dataset (Kaggle), CC BY-NC-SA 4.0. Non-commercial use only.

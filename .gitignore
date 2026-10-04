@@ -61,3 +61,11 @@ Thumbs.db
 # Coverage
 .coverage
 htmlcov/
+# Project-specific
+data/interim/*
+!data/**/.gitkeep
+# keep experiment results under version control (overrides *.csv / *.json above)
+!results/**/*.csv
+!results/**/*.json
+!configs/*.yaml
+*.egg-info/

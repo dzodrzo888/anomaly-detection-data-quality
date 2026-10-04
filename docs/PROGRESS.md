@@ -1,0 +1,82 @@
+# Progress tracker: practical part of the thesis
+
+Last updated: 2026-10-04
+
+## Phase status
+
+| # | Phase | Status | Code / output | Thesis chapter it feeds |
+|---|-------|--------|---------------|-------------------------|
+| 0 | Design decisions | done | `docs/decisions.md` (D1-D10) | Methodology |
+| 1 | Environment and repo | done | `.venv` (Python 3.12), `pyproject.toml`, `requirements.txt` | Reproducibility appendix |
+| 2 | Acquire and profile data | done | `data/raw/` (Olist), `docs/natural_issues.md`, `notebooks/01_profiling.ipynb` | Dataset description |
+| 3 | Simulated distributed pipeline | done | `src/dq/ingest.py` (4 source services), `sql/duckdb/etl_fact_order_items.sql` | Architecture (Ch. 4 applied) |
+| 4 | Clean reference | done | `sql/duckdb/clean_reference.sql`, `results/tables/clean_removals.md` | Dataset description |
+| 5 | Anomaly injection | done | `src/dq/inject/` (19 subtypes + 4 drift types), `tests/test_injectors.py` (31 tests) | Methodology (injection) |
+| 6 | Rule baseline (GX) | done | `src/dq/rules/` (68 expectations, 4 variants) | Methodology + Results |
+| 7 | ML detectors | done | `src/dq/features.py`, `src/dq/models/` (IF, LOF, AE) | Methodology + Results |
+| 8 | Experiments | tuning done; Track A + B running (~3 h) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
+| 9 | BigQuery layer | **on hold** (2026-10-04): DuckDB leg done (identical to GX); BigQuery run deferred | `src/dq/rules/sql_rules.py`, `scripts/bigquery_check.py` | Architecture + Results |
+| 10 | Writing | not started | | Ch. 5-9 |
+| 11 | Optional tool | not started | | |
+
+## How the code maps to the theory chapters
+
+| Theory section | Implemented as |
+|---|---|
+| 2.1 Data quality dimensions | Every injected subtype and every rule is tagged with a dimension (C/V/U/K/S) |
+| 2.2.1 Missing values (MCAR/MAR/MNAR) | `inject/missing.py`: `mcar`, `mar` (depends on category), `mnar` (depends on price), `placeholder` |
+| 2.2.2 Duplicate records | `inject/duplicates.py`: `exact`, `near`, `retry` (later batch), `rekeyed` |
+| 2.2.3 Integrity constraints (key, inclusion, functional dep.) | `inject/schema.py`: 8 subtypes incl. `orphan_fk`, `fd_violation`, cross-attribute |
+| 2.2.4 Point / contextual / collective outliers (Chandola) | `inject/outliers.py` |
+| 2.2.5 Data drift | `inject/drift.py` + `drift_detect.py` (Track B) |
+| 2.3 Causes (creation, transmission, integration) | Retry duplicates, orphan keys across services, malformed text timestamps in the landing table |
+| 3.1.1 Deterministic rules | `rules/gx_suite.py`: completeness, validity, uniqueness, consistency |
+| 3.1.2 z-score, modified z-score, IQR | `rules/profile.py:statistical_bounds` |
+| 3.1.3 Great Expectations | GX 1.23 ephemeral context, `result_format=COMPLETE` -> row-level predictions |
+| 3.2.1 Isolation Forest | `models/iforest.py` |
+| 3.2.2 LOF | `models/lof.py` (novelty mode + classical in-sample mode) |
+| 3.2.3 Autoencoder | `models/autoencoder.py` (PyTorch, d-64-b-64-d) |
+| 4.1 Distributed processing, batch | 4 source schemas in DuckDB, weekly `_batch_id`, `_source_loaded_at` |
+| 4.2 DuckDB | local engine for ingest, ETL, cleaning, profiling |
+| 4.3 BigQuery | `sql/bigquery/` (same checks in BigQuery SQL) |
+| 4.4 On-load vs at-rest validation | record-level rules (on-load capable) vs. batch-level drift (at rest) |
+
+## Findings log (raw material for the Results and Discussion chapters)
+
+1. **Deterministic rules behave as Section 3.3 predicts.** On the 5 % dataset, GX deterministic rules reach ~100 % recall on
+   schema violations, missing values and key-based duplicates, but 0 % on contextual and collective outliers and ~1 % on
+   "rekeyed" duplicates (a retry that created a new line item). Precision 0.82, recall 0.65, F1 0.73.
+2. **Stale value sets cause false positives (Section 3.1.4, Redyuk et al.).** All deterministic false positives come from
+   `in_set:seller_state` (404 rows) and `in_set:product_category` (15): sellers from states never seen in 2017 appear in 2018.
+3. **Statistical rules on skewed data over-flag (Section 3.1.2).** Modified z-score and IQR flag 4-8k clean rows per column
+   on price, freight and weight; precision drops to ~0.15. The plain z-score flags fewer rows (inflated std), as Leys et al. warn.
+4. **LOF and the autoencoder detect what rules miss.** Contextual outliers: LOF 66 %, AE 35 % recall (rules 0 %); collective:
+   LOF 41 %, AE 22 % (rules 0 %, modified z-score 75 % via freight bounds). ROC-AUC ~0.89 for both (clean training regime).
+5. **Isolation Forest with psi = 256 underperforms (ROC-AUC 0.62-0.72).** With ~19 rare, heterogeneous anomaly subtypes, a
+   256-row subsample rarely contains any of them, so trees seldom split on the relevant feature. psi = 8192 lifts ROC-AUC to 0.85.
+   This qualifies Liu et al.'s recommendation, which was made for a homogeneous anomaly class.
+6. **In-sample LOF is masked by duplicates.** Fitted transductively, exact duplicates are each other's nearest neighbours
+   (distance 0), and ROC-AUC falls to 0.56. Novelty-mode LOF (fit on history) does not have this problem.
+7. **Natural drift dominates batch monitoring.** With 2017 as a fixed reference, every method except IF alarms on 82-94 % of
+   clean 2018 weeks (2018 freight changes, debit-card share, category mix, faster deliveries, the May 2018 truckers'
+   strike). A rolling 8-week reference cuts false alarms (tests 26 %, IF 6 %) but also absorbs slow drift.
+   Track B is therefore evaluated against a paired no-drift control (attributable detections, same-week paired AUC).
+8. **Large-sample KS tests are oversensitive.** With ~40k reference rows, every week differs "significantly"; an effect-size
+   floor (D > 0.1) is required.
+
+9. **Contaminated training data hurts density and reconstruction models, but helps Isolation Forest** (tuning grid on the
+   independent seed-0 injection, PR-AUC, `results/tables/tuning_grid.csv`): LOF k=20 drops from 0.61 (clean) to 0.17
+   (contaminated); the autoencoder from 0.65 to 0.50. Isolation Forest rises from 0.11 to 0.30, because it only splits on
+   features that vary inside its training sample. This confirms Section 3.2.3 for autoencoders and shows LOF is even more
+   sensitive. Larger k partly protects LOF (0.17 -> 0.39 at k=100) because injected duplicates form tiny dense clusters.
+10. **The same rules give identical results in GX and in warehouse SQL.** The deterministic suite, generated as DuckDB SQL
+    from the same learned profile, flags exactly the same 2,369 rows (0 disagreements on 60k rows) in 0.26 s vs 19 s in
+    GX/pandas. Supports Section 4.4: rule checks can be pushed down into the warehouse; ML checks need the data extracted.
+
+## Open items / decisions for the author
+
+- [x] Autoencoders are in the assignment (D1, confirmed by the author).
+- [ ] **BigQuery layer on hold (decided 2026-10-04).** Project `anomally-detection-510612` is set in configs/bigquery.yaml,
+      but the local credentials (work account) have no BigQuery permissions there. To resume: authenticate with an account
+      that has BigQuery Data Editor + Job User on the project, then run `python scripts/bigquery_check.py --use-config`.
+- [ ] Check the Olist licence (CC BY-NC-SA 4.0 on Kaggle) before any public demo of a tool (Phase 11).
