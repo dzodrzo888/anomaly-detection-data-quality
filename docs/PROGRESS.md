@@ -87,7 +87,7 @@ Last updated: 2026-10-04
     stays ~0.52, i.e. ranking quality does not depend on contamination when trained on clean data.
 14. **Drift (Track B):** the ML detectors *react* most to injected drift (same-week paired AUC 0.72-0.91 with a rolling
     reference vs 0.50-0.72 for GX batch rules and 0.50-0.76 for KS/PSI tests), but at their calibrated thresholds almost
-    none of that turns into attributable alarms (<= 15 %), because natural 2018 drift already keeps the alarm rate at
+    none of that turns into attributable alarms (<= 12 % with a rolling reference), because natural 2018 drift already keeps the alarm rate at
     50 % (AE, LOF, rules) on the no-drift control. KS/PSI with a rolling reference has the best operating point
     (26 % false alarms, 41 % attributable detection for +25 % freight, 24 % for +50 % price). Isolation Forest has the
     fewest false alarms (6.5 %) but low sensitivity. With a fixed 2017 reference, false alarms are 82-94 % for all but IF.
