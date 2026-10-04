@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Anomaly detection for data quality monitoring in distributed data systems (thesis code)"
 requires-python = ">=3.11"
 
+[project.scripts]
+dqmon = "dq.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
