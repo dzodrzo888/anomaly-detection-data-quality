@@ -1,0 +1,92 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "drift": {
+    "start_batch": "2018-04-30",
+    "scenarios": [
+      {
+        "name": "price_sudden_10",
+        "type": "sudden",
+        "column": "price",
+        "factor": 1.1
+      },
+      {
+        "name": "price_sudden_25",
+        "type": "sudden",
+        "column": "price",
+        "factor": 1.25
+      },
+      {
+        "name": "price_sudden_50",
+        "type": "sudden",
+        "column": "price",
+        "factor": 1.5
+      },
+      {
+        "name": "price_gradual_50",
+        "type": "gradual",
+        "column": "price",
+        "factor": 1.5,
+        "ramp_weeks": 12
+      },
+      {
+        "name": "freight_sudden_25",
+        "type": "sudden",
+        "column": "freight_value",
+        "factor": 1.25
+      },
+      {
+        "name": "category_mix_50",
+        "type": "category_mix",
+        "column": "product_category",
+        "top_k": 3,
+        "drop_share": 0.5
+      },
+      {
+        "name": "missing_delivery_05",
+        "type": "missing_rate",
+        "column": "delivered_customer_ts",
+        "rate": 0.05
+      },
+      {
+        "name": "missing_delivery_15",
+        "type": "missing_rate",
+        "column": "delivered_customer_ts",
+        "rate": 0.15
+      }
+    ]
+  },
+  "ml_params": {
+    "iforest": {
+      "n_estimators": 200,
+      "max_samples": "auto"
+    },
+    "lof": {
+      "n_neighbors": 5
+    },
+    "autoencoder": {
+      "bottleneck": 4,
+      "hidden": 16,
+      "epochs": 300,
+      "batch_size": 8,
+      "patience": 20,
+      "val_share": 0.2
+    }
+  },
+  "min_rows": 500,
+  "window": 8,
+  "reference_batches": 45,
+  "monitored_batches": 34
+}
