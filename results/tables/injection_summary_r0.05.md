@@ -1,0 +1,21 @@
+| anomaly_type   | subtype                   |   rows |   pct_of_table |
+|:---------------|:--------------------------|-------:|---------------:|
+| duplicate      | exact                     |    207 |          0.187 |
+| duplicate      | near                      |    207 |          0.187 |
+| duplicate      | rekeyed                   |    206 |          0.186 |
+| duplicate      | retry                     |    206 |          0.186 |
+| missing        | mar                       |    344 |          0.31  |
+| missing        | mcar                      |    345 |          0.311 |
+| missing        | mnar                      |    344 |          0.31  |
+| missing        | placeholder               |    344 |          0.31  |
+| outlier        | collective                |    550 |          0.496 |
+| outlier        | contextual                |    551 |          0.496 |
+| outlier        | point                     |    551 |          0.496 |
+| schema         | delivered_before_purchase |    206 |          0.186 |
+| schema         | fd_violation              |    206 |          0.186 |
+| schema         | invalid_status            |    207 |          0.187 |
+| schema         | malformed_id              |    207 |          0.187 |
+| schema         | malformed_timestamp       |    207 |          0.187 |
+| schema         | negative_price            |    207 |          0.187 |
+| schema         | orphan_fk                 |    207 |          0.187 |
+| schema         | payment_mismatch          |    206 |          0.186 |

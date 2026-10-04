@@ -1,0 +1,22 @@
+# Track A: record-level anomaly injection (Phase 5).
+# The rule baseline never reads this file (Decision D4).
+total_rate: 0.05          # overridden per experiment: 0.01, 0.05, 0.10
+mix:                      # share of anomalous rows per type
+  missing: 0.25
+  duplicate: 0.15
+  schema: 0.30
+  outlier: 0.30
+subtypes:                 # relative weights within a type (default: equal)
+  missing:    {mcar: 1, mar: 1, mnar: 1, placeholder: 1}
+  duplicate:  {exact: 1, near: 1, retry: 1, rekeyed: 1}
+  schema:     {negative_price: 1, invalid_status: 1, malformed_id: 1, malformed_timestamp: 1,
+               orphan_fk: 1, fd_violation: 1, delivered_before_purchase: 1, payment_mismatch: 1}
+  outlier:    {point: 1, contextual: 1, collective: 1}
+params:
+  mar:        {column: product_weight_g, depends_on: product_category, n_groups: 3, boost: 20}
+  mnar:       {column: price, power: 2.0}
+  near:       {max_jitter_seconds: 120}
+  retry:      {max_delay_weeks: 3}
+  point:      {ranges: {price: [20, 100], freight_value: [20, 50], product_weight_g: [20, 50]}}
+  contextual: {factor_range: [5, 10], global_cap: 260.0}
+  collective: {burst_size: 25, factor_range: [1.8, 2.6]}

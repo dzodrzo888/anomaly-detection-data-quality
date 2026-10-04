@@ -1,0 +1,28 @@
+# Phase 8: Track A (record-level) experiment grid.
+injection_config: injection_base.yaml
+rates: [0.01, 0.05, 0.10]
+seeds: [1, 2, 3, 4, 5]          # seed 0 is reserved for hyperparameter tuning (scripts/tune.py)
+tuning_seed: 0
+tuning_rate: 0.05
+threshold_quantile: 0.95        # Decision D8: flag scores above the 95th percentile of training scores
+
+# Decision D5 (+ transductive): what the ML model is fitted on.
+#   clean         clean 2017 data
+#   contaminated  injected 2017 data (realistic)
+#   transductive  the 2018 test data itself (classical unsupervised use; threshold on its own scores)
+regimes: [clean, contaminated, transductive]
+
+# Feature ablation: "structural" adds key-duplicate / id-format / category-mismatch flags.
+feature_sets: [structural, base]
+feature_ablation_rates: [0.05]  # the "base" feature set is only run at these rates
+
+models:
+  iforest:
+    default: {n_estimators: 100, max_samples: 256}           # Liu et al. (2008)
+    grid: {n_estimators: [100, 300], max_samples: [256, 2048, 8192]}
+  lof:
+    default: {n_neighbors: 20}                               # Breunig et al. (2000) suggest 10-50
+    grid: {n_neighbors: [10, 20, 50, 100]}
+  autoencoder:
+    default: {bottleneck: 8, hidden: 64}
+    grid: {bottleneck: [4, 8, 16], hidden: [32, 64]}

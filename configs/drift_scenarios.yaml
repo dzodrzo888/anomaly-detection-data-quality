@@ -1,0 +1,13 @@
+# Track B: batch-level drift scenarios (Phase 5 / 8). Applied to the clean test period only.
+# 35 weekly test batches (2018-01-01 .. 2018-08-27); drift starts at week 18, leaving 17 clean test weeks
+# to measure false alarms.
+start_batch: "2018-04-30"
+scenarios:
+  - {name: price_sudden_10,   type: sudden,  column: price,         factor: 1.10}
+  - {name: price_sudden_25,   type: sudden,  column: price,         factor: 1.25}
+  - {name: price_sudden_50,   type: sudden,  column: price,         factor: 1.50}
+  - {name: price_gradual_50,  type: gradual, column: price,         factor: 1.50, ramp_weeks: 12}
+  - {name: freight_sudden_25, type: sudden,  column: freight_value, factor: 1.25}
+  - {name: category_mix_50,   type: category_mix, column: product_category, top_k: 3, drop_share: 0.5}
+  - {name: missing_delivery_05, type: missing_rate, column: delivered_customer_ts, rate: 0.05}
+  - {name: missing_delivery_15, type: missing_rate, column: delivered_customer_ts, rate: 0.15}
