@@ -14,10 +14,10 @@ Last updated: 2026-10-04
 | 5 | Anomaly injection | done | `src/dq/inject/` (19 subtypes + 4 drift types), `tests/test_injectors.py` (31 tests) | Methodology (injection) |
 | 6 | Rule baseline (GX) | done | `src/dq/rules/` (68 expectations, 4 variants) | Methodology + Results |
 | 7 | ML detectors | done | `src/dq/features.py`, `src/dq/models/` (IF, LOF, AE) | Methodology + Results |
-| 8 | Experiments | tuning done; Track A + B running (~3 h) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
-| 9 | BigQuery layer | **on hold** (2026-10-04): DuckDB leg done (identical to GX); BigQuery run deferred | `src/dq/rules/sql_rules.py`, `scripts/bigquery_check.py` | Architecture + Results |
+| 8 | Experiments | done (Track A: 3 rates x 5 seeds; Track B: 9 scenarios x 2 references x 5 seeds) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
+| 9 | BigQuery layer | done (manual console run, 2026-10-04): GX = DuckDB = BigQuery row for row | `src/dq/rules/sql_rules.py`, `scripts/bigquery_bundle.py`, `results/bigquery/` | Architecture + Results |
 | 10 | Writing | not started | | Ch. 5-9 |
-| 11 | Optional tool | not started | | |
+| 11 | Optional tool | done: `dqmon` CLI (fit / scan / rules / demo), 3 tests | `src/dq/monitor.py`, `src/dq/cli.py`, `scripts/eval_hybrid.py` | Discussion (practical implications) |
 
 ## How the code maps to the theory chapters
 
@@ -73,10 +73,43 @@ Last updated: 2026-10-04
     from the same learned profile, flags exactly the same 2,369 rows (0 disagreements on 60k rows) in 0.26 s vs 19 s in
     GX/pandas. Supports Section 4.4: rule checks can be pushed down into the warehouse; ML checks need the data extracted.
 
+## Final results (all seeds) - see results/tables/ and results/figures/
+
+11. **Overall (5 %, mean of 5 seeds):** deterministic rules F1 0.72 (P 0.83, R 0.64) beat every ML detector at its operating
+    threshold: autoencoder [tuned, clean] F1 0.50 (PR-AUC 0.61), LOF [tuned, clean] 0.41 (PR-AUC 0.60), Isolation Forest
+    [tuned, transductive] 0.39 (PR-AUC 0.26). Adding statistical rules raises recall to 0.75-0.85 but precision collapses
+    (z-score F1 0.52, modified z / IQR 0.25). Std over seeds is small (<= 0.03), so the ranking is stable.
+12. **Complementarity (table a2):** rules ~100 % on schema, missing, key-based duplicates and 0 % on contextual/collective
+    outliers; LOF catches 63 % of contextual and 37 % of collective outliers, the autoencoder 59 % / 11 %. Nobody catches
+    rekeyed duplicates (max 24 %). ML misses orphan foreign keys (5-10 %) and functional-dependency violations (~55 %):
+    a valid-looking id or category carries no statistical signal. A hybrid (rules + LOF/AE) is the natural design.
+13. **Rates:** F1 drops for every method at 1 % (rules 0.55, AE 0.20-0.23), as expected from base rates; PR-AUC of LOF/AE
+    stays ~0.52, i.e. ranking quality does not depend on contamination when trained on clean data.
+14. **Drift (Track B):** the ML detectors *react* most to injected drift (same-week paired AUC 0.72-0.91 with a rolling
+    reference vs 0.50-0.72 for GX batch rules and 0.50-0.76 for KS/PSI tests), but at their calibrated thresholds almost
+    none of that turns into attributable alarms (<= 15 %), because natural 2018 drift already keeps the alarm rate at
+    50 % (AE, LOF, rules) on the no-drift control. KS/PSI with a rolling reference has the best operating point
+    (26 % false alarms, 41 % attributable detection for +25 % freight, 24 % for +50 % price). Isolation Forest has the
+    fewest false alarms (6.5 %) but low sensitivity. With a fixed 2017 reference, false alarms are 82-94 % for all but IF.
+
+15. **Three engines, one answer (Section 4.2-4.4).** The deterministic suite flags the same 2,369 of 60,862 rows in
+    Great Expectations (pandas, 20 s), DuckDB SQL (0.15 s) and BigQuery SQL (0.50 s, 29.3 MB scanned); all 56 per-rule
+    counts match and the weekly drift metrics differ by < 1e-13. BigQuery was run manually in the console from
+    `exports/bigquery_bundle/` (regenerate with `scripts/bigquery_bundle.py export`). Two dialect traps had to be handled
+    for equivalence: `GREATEST` ignores NULLs in DuckDB but not in BigQuery, and datetime differences use `DATETIME_DIFF`.
+    At this size BigQuery's latency is dominated by fixed job overhead; the point is portability of the checks, not speed.
+
+16. **"Rules OR ML" raises recall but not F1 (scripts/eval_hybrid.py, `results/tables/a8_hybrid.md`).** Selected on
+    seed 0 (autoencoder, threshold q0.99 of clean-training scores; LOF and q0.95/0.98 were worse), reported on seeds 1-5:
+    at 5 % the hybrid reaches P 0.64 / R 0.72 / F1 0.68 vs rules alone P 0.83 / R 0.64 / F1 0.72 (1 %: 0.44 vs 0.55;
+    10 %: 0.74 vs 0.76). The gain is concentrated where rules are blind: outlier recall 0.26 vs 0.002; other types are
+    unchanged. ML false positives are mostly clean 2018 rows that differ from 2017 (natural drift).
+    **Practical consequence (Phase 11):** the packaged monitor keeps two severity tiers instead of one OR-flag: rule
+    violations are *errors* (P 0.82), ML-only flags are *warnings* for review (27 % of warnings are real anomalies in the
+    demo, ~5x the base rate), each with the violated rules or the most deviating features as explanation.
+
 ## Open items / decisions for the author
 
 - [x] Autoencoders are in the assignment (D1, confirmed by the author).
-- [ ] **BigQuery layer on hold (decided 2026-10-04).** Project `anomally-detection-510612` is set in configs/bigquery.yaml,
-      but the local credentials (work account) have no BigQuery permissions there. To resume: authenticate with an account
-      that has BigQuery Data Editor + Job User on the project, then run `python scripts/bigquery_check.py --use-config`.
+- [x] BigQuery console run done; no credentials were stored on the Mac and the work account was not used.
 - [ ] Check the Olist licence (CC BY-NC-SA 4.0 on Kaggle) before any public demo of a tool (Phase 11).

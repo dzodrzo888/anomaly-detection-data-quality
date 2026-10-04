@@ -43,7 +43,14 @@ def run_duckdb(profile: dict, test: pd.DataFrame) -> tuple[pd.DataFrame, float, 
 
 
 def run_bigquery(profile: dict, test: pd.DataFrame, project: str, dataset: str, location: str):
+    import os
+
     from google.cloud import bigquery
+    # Never fall back to the machine's default (work) gcloud login: the thesis uses its own credential,
+    # e.g. a personal-account ADC file that impersonates the dq-thesis service account.
+    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+        raise SystemExit("Set GOOGLE_APPLICATION_CREDENTIALS to the thesis credential file "
+                         "(e.g. ~/.config/gcloud-thesis/application_default_credentials.json).")
     client = bigquery.Client(project=project, location=location)
     client.create_dataset(f"{project}.{dataset}", exists_ok=True)
     con = connect(read_only=True)

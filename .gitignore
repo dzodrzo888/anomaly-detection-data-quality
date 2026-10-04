@@ -69,3 +69,6 @@ data/interim/*
 !results/**/*.json
 !configs/*.yaml
 *.egg-info/
+
+# manual BigQuery bundle (regenerable)
+exports/

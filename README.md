@@ -49,6 +49,26 @@ unzip /tmp/olist.zip -d data/raw
 .venv/bin/python scripts/make_report.py                 # thesis tables and figures
 ```
 
+## `dqmon`: the hybrid monitor as a command-line tool (Phase 11)
+
+The experiments' best practical combination, packaged: deterministic rules (Great Expectations) plus an
+autoencoder trained on trusted history. A plain OR of the two raises recall but lowers F1, so flags are tiered:
+
+- **error**: a deterministic rule is violated (high precision; block, quarantine or fix);
+- **warning**: only the ML detector fired (review queue for contextual / collective anomalies no rule expresses).
+
+```bash
+dqmon fit  --reference clean_history.parquet --out monitor.pkl     # learn rules, features, model, threshold
+dqmon scan new_batch.parquet --monitor monitor.pkl --out report/   # report/rows.csv + report/summary.md
+dqmon rules --monitor monitor.pkl                                  # the rules it checks, in plain text
+dqmon demo                                                         # fit on clean 2017, scan injected 2018
+```
+
+Each row of `rows.csv` carries `severity`, the violated rules and their data-quality dimension, the ML score and
+the most deviating features (e.g. `drv_price_vs_category=+5.4`), so every alert can be explained.
+The tool expects this project's landing-table schema; a configurable schema is future work and outside the
+thesis claims. The Olist data is licensed for non-commercial use only.
+
 ## Repository layout
 
 ```text

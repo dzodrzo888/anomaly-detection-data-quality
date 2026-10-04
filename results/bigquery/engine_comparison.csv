@@ -1,3 +1,4 @@
-engine,flagged,seconds,agreement_with_gx
-great_expectations (pandas),2369,19.079132334009046,1.0
-duckdb sql,2369,0.2565074170124717,1.0
+engine,flagged_rows,seconds,same_rows_as_gx
+Great Expectations (pandas),2369,20.0,True
+DuckDB SQL (Parquet),2369,0.145,True
+BigQuery SQL (console),2369,502 ms,True

@@ -14,6 +14,22 @@
     }
   },
   "n_rows": 60862,
-  "disagreements_gx_duckdb": 0,
-  "disagreement_row_ids_sample": []
+  "bigquery_job_info": {
+    "01_flagged_rows": {
+      "duration": "502 ms",
+      "bytes_processed": "29.32 MB"
+    },
+    "02_rule_counts": {
+      "duration": "723 ms",
+      "bytes_processed": "29.32 MB"
+    },
+    "03_batch_metrics": {
+      "duration": "233 ms",
+      "bytes_processed": "4.73 MB"
+    }
+  },
+  "only_in_bigquery": [],
+  "only_in_duckdb": [],
+  "rule_count_differences": {},
+  "batch_metrics_max_abs_diff": 4.263256414560601e-14
 }

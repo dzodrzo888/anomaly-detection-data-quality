@@ -86,14 +86,17 @@ def build_batch_metrics_sql(dialect: str, fact: str) -> str:
     d = DIALECTS[dialect]
     deliv = f"{d['parse_ts']('delivered_customer_ts')}"
     purch = f"{d['parse_ts']('purchase_ts')}"
-    diff = (f"DATE_DIFF({deliv}, {purch}, DAY)" if dialect == "bigquery"
+    # DATETIME_DIFF in BigQuery and date_diff in DuckDB both count calendar-day boundaries
+    diff = (f"DATETIME_DIFF({deliv}, {purch}, DAY)" if dialect == "bigquery"
             else f"date_diff('day', {purch}, {deliv})")
+    # CASE instead of GREATEST: DuckDB's GREATEST skips NULLs, BigQuery's returns NULL
+    pos = lambda c: f"CASE WHEN {c} < 0 THEN 0 ELSE {c} END"  # noqa: E731
     return f"""
 SELECT
   _batch_id,
   COUNT(*)                                             AS n_rows,
-  AVG(LN(1 + GREATEST(price, 0)))                      AS mean_log_price,
-  AVG(LN(1 + GREATEST(freight_value, 0)))              AS mean_log_freight_value,
+  AVG(LN(1 + {pos('price')}))                          AS mean_log_price,
+  AVG(LN(1 + {pos('freight_value')}))                  AS mean_log_freight_value,
   AVG(CASE WHEN delivered_customer_ts IS NULL THEN 1.0 ELSE 0.0 END) AS null_frac_delivered_customer_ts,
   AVG(CASE WHEN payment_type = 'credit_card' THEN 1.0 ELSE 0.0 END)  AS share_payment_credit_card,
   AVG({diff})                                          AS mean_delivery_days
@@ -101,3 +104,17 @@ FROM {fact}
 GROUP BY _batch_id
 ORDER BY _batch_id
 """
+
+
+def build_bundle_queries(profile: dict, dialect: str, tables: dict[str, str]) -> dict[str, str]:
+    """Compact queries for a manual console run: results small enough to download as CSV."""
+    rules = build_rule_sql(profile, dialect, tables)
+    names = [line.split(" AS ")[-1].strip().rstrip(",") for line in rules.splitlines()
+             if line.strip().startswith("COALESCE(") and " AS " in line]
+    counts = ",\n  ".join(f"COUNTIF({n}) AS {n}" if dialect == "bigquery"
+                          else f"count(*) FILTER (WHERE {n}) AS {n}" for n in names)
+    return {
+        "01_flagged_rows": f"SELECT _row_id FROM ({rules}) AS r\nWHERE any_violation\nORDER BY _row_id\n",
+        "02_rule_counts": f"SELECT\n  COUNT(*) AS n_rows,\n  {counts}\nFROM ({rules}) AS r\n",
+        "03_batch_metrics": build_batch_metrics_sql(dialect, tables["fact"]),
+    }
