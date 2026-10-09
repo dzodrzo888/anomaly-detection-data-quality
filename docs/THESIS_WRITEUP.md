@@ -5,6 +5,11 @@ Every number below comes from files in `results/` (tables in `results/tables/`, 
 raw metrics in `results/track_a/`, `results/track_b/`, `results/bigquery/`). Design decisions are numbered D1-D10 as in
 `docs/decisions.md`; findings are numbered F1-F16 as in `docs/PROGRESS.md`.
 
+**Review extensions (2026-10-09):** after an external review, the comparison was stress-tested for fairness
+(held-out anomaly types, a domain-free feature set, a stronger rule baseline, real anomalies, tuning without the
+test period, scale). Results are in **section 10**; they qualify several claims below, and the limitations and
+threats (8.3, 8.4) were updated. The original numbers in sections 7-9 are unchanged and still reproduce exactly.
+
 **Where the build differs from the outline's assumptions** (worth knowing before writing):
 
 | Outline says | What was actually done | Why |
@@ -614,14 +619,32 @@ is the practical configuration.
   differently. In Track B it learns from only 45 weekly vectors.
 - **Residual natural anomalies:** the clean reference may still contain them; they count as false positives for every
   method equally.
+- **Truly collective anomalies are not solved:** with freight inflated by only x1.2-1.5 per row, no record-level
+  method exceeds 0.35 recall, and the best (global modified z-score) pays for it with very low precision (10.4).
+- **In-warehouse ML is prepared but not run:** the BigQuery ML bundle (10.6) still needs the manual console run.
 
 ### 8.4 Threats to validity
 - **Internal validity:**
   - Label correctness is guarded by 31 unit tests (each injector changes exactly the labeled cells) and
     non-overlapping injection.
   - Rule fairness is guarded by learning rules from the clean profile only, but the same author wrote the injector and
-    the rules.
-  - Hyperparameters were tuned on an independent seed, not on the evaluation seeds.
+    the rules, and every schema subtype has a rule that checks exactly it.
+  - **Circularity of the clean reference:** the clean reference was produced by removing rows that violate payment,
+    timestamp-order and completeness conditions (`sql/duckdb/clean_reference.sql`), and the rule baseline checks the
+    same conditions with the same 1-BRL tolerance. The rules therefore have almost no false positives on clean data by
+    construction; their only false positives come from stale value sets. The rules' precision (0.83) and their
+    100 % recall on schema subtypes are expected, not discovered. The held-out types (10.1) are the test that does
+    not have this property: there `rules_det` falls to F1 0.64 and 0.29 recall on the held-out subtypes.
+  - **Feature engineering encodes the anomalies for ML:** `drv_price_vs_category` is a per-category price rule
+    written as a feature; `drv_payment_diff`, the durations, `badparse_*` and `null_*` play the same role for payment,
+    timestamp-order, format and completeness errors. With the domain-free `raw` set (10.2), PR-AUC drops by
+    0.11-0.13 (autoencoder, LOF) and ML recall on duplicates, payment mismatches, malformed ids and FD violations
+    falls to 5-12 %. Part of "ML detects X" is "the feature engineer anticipated X".
+  - **Rule baseline strength:** the main baseline has no per-category or windowed rules. Adding them (10.3) changes
+    the per-type picture for collective outliers (a windowed rule reaches LOF's recall) but not for contextual ones.
+  - Hyperparameters were tuned on an independent seed, not on the evaluation seeds. The seed-0 injection still used
+    the 2018 test rows; re-tuning on an injected Oct-Dec 2017 window that never reads 2018 changes PR-AUC by at most
+    0.015 in 11 of 12 cases (0.048 once, in the holdout's favour) and no ranking (10.5).
   - Results are stable across 5 seeds (sd ≤ 0.03).
 - **External validity:** e-commerce transactions with one schema; anomaly mixes in real pipelines differ in
   proportion and form; a different domain may favour different methods.
@@ -665,13 +688,177 @@ is the practical configuration.
 
 ### 9.3 Future work
 - Streaming and near-real-time detection (on-load validation).
-- Contextual statistical rules (per-category bounds) as a stronger rule baseline.
 - Configurable-schema version of `dqmon`.
 - Learned thresholds or conformal calibration for ML scores.
-- Validation on real labeled incidents rather than injected anomalies.
-- A real multi-node or large-scale BigQuery run.
+- Validation on real labeled incidents from production pipelines (10.4 uses the dataset's own natural anomalies,
+  whose labels come from the same conditions the rules check).
+- Group-level detectors for truly collective anomalies (subtle bursts, 10.4).
+- The BigQuery ML console run and the 6 M-row BigQuery rule run (bundle prepared, 10.6); a multi-terabyte run.
 - Source-level injection that propagates through the ETL (D3's realistic variant).
 - Other deep models (e.g. variational autoencoders, deep SVDD).
+
+---
+
+## 10. Review extensions: stress tests of the comparison (2026-10-09)
+
+Specified before the first run in `docs/decisions.md` D11-D16; extra rule thresholds tuned on seed 0 only, like the
+ML models. Outputs: `results/review/`, tables `results/tables/r1-r7*.md`, figures `r7_scale.png`,
+`r8_heldout_recall.png`. Script: `scripts/run_review.py` (+ `tune_rules.py`, `tune.py --holdout`, `scale_test.py`,
+`bigquery_ml_bundle.py`, `make_review_report.py`). `rules_det` reproduces table a1 exactly (max |difference| 0.0
+over 60 runs), so nothing in sections 7-9 moved.
+
+### 10.1 Held-out anomaly types (D11; tables r3, r3b; figure r8)
+Six error types that no rule and no feature was written for, chosen from the causes in Section 2.3: unit shift
+(kg recorded as g, m as cm), swapped price/freight, upstream mean imputation, a +3 h timezone shift of one timestamp,
+category text truncated to 12 characters, a stale but valid customer state. They make up 30 % of the anomalies
+(5 % rate, 5 seeds).
+
+| | rules_det | rules_ext | LOF (clean, structural) | LOF (clean, raw) | Autoencoder (clean, structural) | IF (transductive) |
+|---|---:|---:|---:|---:|---:|---:|
+| F1, all anomalies | **0.642** | 0.640 | 0.370 | 0.291 | 0.454 | 0.376 |
+| Recall, held-out types | 0.287 | 0.310 | **0.465** | 0.393 | 0.400 | 0.204 |
+| unit_shift | 0.005 | 0.020 | **0.969** | 0.976 | 0.824 | 0.177 |
+| swapped_values | 0.008 | 0.115 | **0.743** | 0.782 | 0.732 | 0.278 |
+| truncated_text | **1.000** | 1.000 | 0.593 | 0.190 | 0.554 | 0.677 |
+| timezone_shift | **0.690** | 0.693 | 0.123 | 0.172 | 0.074 | 0.040 |
+| upstream_imputation | 0.008 | 0.018 | 0.202 | 0.104 | 0.103 | 0.025 |
+| stale_reference | 0.012 | 0.018 | 0.146 | 0.128 | 0.101 | 0.025 |
+
+- This is the first test in the project where the rules were **not** written for the anomalies. The rules still win
+  overall F1 (they keep the main anomalies), but on the held-out types ML catches more (0.47 vs 0.29).
+- **ML wins where a value is implausible in combination** (a 0.4 g product with 30 cm sides; a freight larger than
+  the price) and nothing violates a written condition. This is the strongest evidence in the thesis for Section 3.3's
+  claim that ML finds unanticipated errors.
+- **Rules win by accident** where a held-out error happens to break an existing rule: truncated categories leave the
+  allowed value set, and a +3 h shift of the purchase time puts it after the approval time in 69 % of orders.
+- **Nobody catches "valid but wrong" values** (stale state, mean imputation): the wrong value is common and fits
+  every pattern. Only a cross-check against a source of truth would.
+
+### 10.2 Domain-free features (D12; tables r2, r2b, r2c)
+`raw` = signed-log numbers, weekday and hour of each timestamp, frequency-encoded categories and null flags. No
+durations, ratios, category-relative price or structural flags. (A first version encoded timestamps as days since a
+fixed origin; every 2018 row then lay outside the 2017 range and LOF flagged 85 % of rows. Month was dropped for the
+same reason. Those runs are archived in `results/review/buggy_raw_v1/` and not used.)
+
+| Tuned, 5 % | PR-AUC structural → raw | F1 structural → raw |
+|---|---:|---:|
+| Autoencoder (clean) | 0.612 → 0.480 | 0.498 → 0.364 |
+| LOF (clean) | 0.595 → 0.482 | 0.405 → 0.307 |
+| Isolation Forest (transductive) | 0.264 → 0.135 | 0.394 → 0.253 |
+
+- With raw features, ML recall on duplicates, payment mismatches, malformed ids, FD violations and
+  delivered-before-purchase falls from 52-100 % to **5-16 %**: those detections came from features that encode the
+  rule.
+- **Contextual outliers survive partly:** LOF 0.63 → 0.41, autoencoder 0.59 → 0.31. About a third (LOF) to half
+  (autoencoder) of ML's contextual advantage was the hand-made `drv_price_vs_category` feature; the rest is learned
+  from the joint distribution of price, category frequency and product dimensions.
+- Missing values (null flags) and point outliers are detected equally well with either set.
+- **Interpretation for the thesis:** feature engineering is where domain knowledge enters an "unsupervised" detector.
+  An honest statement of the ML results is "ML with domain features" in 7.1-7.4, and the raw numbers here as the
+  lower bound.
+
+### 10.3 Stronger rule baseline (D13; tables r1, r1b)
+
+| Variant (5 %, mean of 5 seeds) | Precision | Recall | F1 @ 1 % | F1 @ 5 % | F1 @ 10 % |
+|---|---:|---:|---:|---:|---:|
+| rules_det (unchanged) | 0.826 | 0.642 | 0.553 | 0.722 | 0.756 |
+| + z-score / **log** z-score | 0.403 / 0.492 | 0.748 / 0.738 | 0.202 / 0.261 | 0.524 / 0.590 | 0.659 / 0.705 |
+| + modified z / **log** modified z | 0.150 / 0.330 | 0.835 / 0.758 | 0.064 / 0.157 | 0.254 / 0.460 | 0.408 / 0.611 |
+| + IQR / **log** IQR | 0.146 / 0.248 | 0.846 / 0.795 | 0.062 / 0.113 | 0.249 / 0.378 | 0.402 / 0.541 |
+| + key vs loaded history (`hist`) | 0.826 | 0.644 | 0.554 | 0.724 | 0.756 |
+| + per-category price band (`ctx`) | 0.706 | 0.695 | 0.437 | 0.700 | 0.761 |
+| + windowed freight residual (`burst`) | 0.823 | 0.684 | 0.563 | **0.747** | 0.781 |
+| rules_ext (det + hist + ctx + burst) | 0.710 | 0.738 | 0.449 | 0.724 | **0.786** |
+
+- **Log-scaling is the right fix for skewed amounts** and roughly doubles the precision of modified z and IQR, but
+  global statistical rules still cost more precision than they add recall. The Section 3.1.2 recommendation stands,
+  with "on log scale" added.
+- **`hist`** closes the retry-duplicate gap (0.953 → 1.000): a retry whose original was loaded in December 2017 is
+  only visible against loaded history, not inside the test window.
+- **`burst`** is the one rule extension that clearly pays off: a rolling median over 15 consecutive orders of one
+  seller state catches 0.40 of collective outliers (LOF 0.37) and raises F1 to 0.747. Collective anomalies *can* be
+  written as an ordinary window-function rule once someone anticipates them.
+- **`ctx`** catches only 0.20 of contextual outliers at its F1-optimal threshold (99.9th percentile of the category's
+  2017 log price), vs LOF 0.63 / autoencoder 0.59. Lower thresholds catch more but flag clean 2018 rows because prices
+  shifted between years (seed-0 grid in `tuning_rules_grid.csv`). **ML's contextual-outlier advantage survives a
+  rule written for it.**
+- Rekeyed duplicates stay undetectable for every method (max 0.07 for rules, 0.09 for ML).
+
+### 10.4 Subtle collective outliers and real anomalies (D14, D15; tables r4, r5, r5b)
+**Subtle bursts** (freight x1.2-1.5 instead of x1.8-2.6, each value unremarkable alone):
+
+| Collective recall | strong bursts | subtle bursts |
+|---|---:|---:|
+| rules_det + modified z (global, raw scale) | 0.715 | 0.347 |
+| rules_det + burst | 0.401 | 0.004 |
+| LOF (clean, structural) | 0.368 | 0.190 |
+| Autoencoder (clean, structural) | 0.109 | 0.076 |
+| Isolation Forest | 0.04 | 0.03 |
+
+The original "collective" outliers were largely mild point outliers (a global bound already caught 72 %). Truly
+collective anomalies defeat every record-level method; the windowed rule's threshold, tuned on strong bursts, is too
+high for subtle ones. This needs group-level detection (Track B-style) with its own threshold.
+
+**Real anomalies** (the 1,019 rows the clean reference removed from 2018, among 61,415 rows):
+
+| | Precision | Recall | PR-AUC |
+|---|---:|---:|---:|
+| rules_det | 0.704 | 1.000 (by construction) | – |
+| LOF, clean 2017 history, structural | 0.122 | 0.840 | 0.828 |
+| Autoencoder, clean 2017 history, structural | 0.204 | 0.829 | 0.815 |
+| Autoencoder / LOF, **uncleaned** 2017 history | 0.06 / 0.04 | 0.17 / 0.19 | 0.08 / 0.10 |
+| Isolation Forest (transductive) | 0.223 | 0.673 | 0.215 |
+
+- Rule recall is 100 % because these conditions *defined* the anomalies (circularity, 8.4); it is reported only for
+  completeness.
+- **ML trained on clean history finds most real anomalies** (missing categories, payment mismatches, dated-but-not-
+  delivered), but only 3-14 % of the 185 real impossible-timestamp orders: real carrier-before-purchase errors are a
+  few hours, much smaller than the injected ones.
+- **Trained on the uncleaned history, ML misses 81-88 % of them.** The same errors recur in 2017 (2.2 % of rows), so
+  the models learn them as normal. This is the real-data version of F9 and the clearest practical argument for
+  "rules first, then train ML on rule-clean history".
+
+### 10.5 Tuning without the test period (D15; table r6)
+`tune.py --holdout` fits on Jan-Sep 2017 and validates on injected Oct-Dec 2017. It selects the same key settings
+(IF ψ = 8192, autoencoder 16/32 for clean training, LOF k = 100 for contaminated training). Where it differs, PR-AUC
+moves by at most 0.015 in 11 of the 12 (configuration, rate) cells; the exception is the transductive autoencoder at
+10 %, which *improves* (0.475 → 0.523, ROC-AUC 0.787 → 0.815). LOF (clean) gets k = 20, the default (F1 0.405 → 0.356,
+PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in any way that changes a conclusion.**
+
+### 10.6 Scale and the warehouse (D16; table r7, figure r7)
+| Engine / model | Rows | Seconds |
+|---|---:|---:|
+| Rules, DuckDB SQL | 60,862 / 608,620 / 3,043,100 / **6,086,200** | 0.11 / 0.28 / 1.33 / **2.69** |
+| Rules, Great Expectations (pandas) | 60,862 / 304,310 | 21.3 / 32.4 |
+| Isolation Forest fit (ψ 8192) | 50k / 200k / 500k training rows | 0.3 / 0.8 / 2.0 |
+| Autoencoder fit | 50k / 200k / 500k | 1.9 / 3.9 / 4.9 |
+| LOF fit (k = 50) | 50k / 200k / 500k | 1.6 / 23.8 / **215** |
+| LOF score 608k rows | (trained on 50k / 500k) | 17 / 220 |
+
+- The SQL rules flag **exactly k times** the 1x rows at every factor (checked), i.e. the generated SQL is correct at
+  any size, and DuckDB checks 2.3 M rows/s on one laptop.
+- LOF's neighbour search grows super-linearly (fit x140 for x10 data); Isolation Forest and the autoencoder stay
+  near-linear and score 600k rows in under 6 s. At warehouse scale LOF needs subsampling or approximate neighbours;
+  this is the operational reason to prefer the autoencoder as the ML tier.
+- **BigQuery (manual console run, not executed in this review):** `scripts/bigquery_ml_bundle.py export` prepares one
+  console session that (1) trains a BigQuery ML autoencoder with the tuned shape and a k-means detector on the same
+  58-feature matrix and flags test rows with `ML.DETECT_ANOMALIES` at contamination 0.05 (= D8), and (2) replicates
+  the test table 10x and 100x inside BigQuery and runs the generated rule SQL on 0.6 M and 6.1 M rows. `compare`
+  then reports BigQuery ML vs the local autoencoder (metrics, Spearman correlation of scores, flag agreement) and
+  checks that BigQuery's scaled counts equal DuckDB's. Until that run is done, the distributed claim rests on the
+  2026-10-04 rule-equivalence run (7.5) and the local scale test.
+
+### 10.7 What changes in the conclusions
+1. **Rules first** stands, and is stronger: the rules' precision partly reflects the circular clean reference, but
+   on held-out errors and real anomalies the rules still have the best F1 and precision.
+2. **"ML finds what nobody anticipated"** is now supported directly (unit shifts, swapped columns: 0.74-0.97 vs
+   ≈0.01), but must be stated with its limits: part of the main-grid ML result came from domain features (10.2), and
+   "valid but wrong" values defeat both approaches.
+3. **Contextual outliers remain ML's clearest win** after a per-category rule is added; **collective outliers do
+   not**: a windowed rule matches LOF on strong bursts, and nothing works on subtle ones.
+4. **Train ML on rule-clean history** is the most important operational recommendation (10.4: recall 0.83 vs 0.17 on
+   real anomalies).
+5. **Prefer the autoencoder over LOF as the ML tier** also for cost at scale (10.6).
 
 ---
 
@@ -687,6 +874,15 @@ python scripts/make_report.py
 python scripts/bigquery_bundle.py export   # then the console steps
 python scripts/bigquery_bundle.py compare
 dqmon demo
+# review extensions (section 10)
+python scripts/tune_rules.py                  # ctx / burst thresholds on seed 0
+python scripts/tune.py --holdout              # ML tuning without the test period
+python scripts/run_review.py all              # rules, raw, heldout, subtle, natural (~2.5 h, keep the Mac awake)
+python scripts/run_review.py holdout
+python scripts/scale_test.py
+python scripts/make_review_report.py
+python scripts/bigquery_ml_bundle.py export   # then the console steps in exports/bigquery_ml_bundle/README.md
+python scripts/bigquery_ml_bundle.py compare
 ```
 - Total compute is about 4 hours on a laptop (8 cores), dominated by LOF.
 - All configuration is in `configs/`.

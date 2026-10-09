@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from dq.config import ID_COLS, TS_COLS, TS_FORMAT  # noqa: E402
-from dq.rules.profile import statistical_bounds  # noqa: E402
+from dq.rules.profile import freight_residual, statistical_bounds, windowed_residual  # noqa: E402
 
 logging.getLogger("great_expectations").setLevel(logging.ERROR)
 
@@ -38,10 +38,12 @@ class Rule:
     keep_first_duplicate: bool = False
 
 
-def prepare_validation_frame(df: pd.DataFrame, profile: dict) -> pd.DataFrame:
+def prepare_validation_frame(df: pd.DataFrame, profile: dict, history: pd.DataFrame | None = None) -> pd.DataFrame:
     """Add the derived columns some rules need (parsed timestamps, payment difference, catalog lookup).
 
     This mirrors how a warehouse check would be written as a view over the landing table.
+    Review extensions: `_price_ctx_excess` (contextual rule), `_freight_burst` (collective rule) and
+    `_key_in_history` (uniqueness against batches that were already loaded, `history`).
     """
     v = df.copy()
     for c in TS_COLS:
@@ -49,7 +51,44 @@ def prepare_validation_frame(df: pd.DataFrame, profile: dict) -> pd.DataFrame:
     v["_payment_diff"] = v["order_payment_value"] - v["order_items_value"]
     catalog = profile["sources"].get("product_category")
     v["_catalog_category"] = v["product_id"].map(catalog) if catalog is not None else np.nan
+    if "contextual" in profile:
+        ctx = profile["contextual"]
+        lp = np.log1p(pd.to_numeric(v["price"], errors="coerce").clip(lower=0))
+        glo, ghi = ctx["price_global"]
+        lo = v["product_category"].map({c: b[0] for c, b in ctx["price_by_category"].items()}).fillna(glo)
+        hi = v["product_category"].map({c: b[1] for c, b in ctx["price_by_category"].items()}).fillna(ghi)
+        # distance outside the category's band in log space (0 inside); NaN price stays NaN (ignored)
+        v["_price_ctx_excess"] = (lp - hi).clip(lower=0) - (lo - lp).clip(lower=0)
+    if "burst" in profile:
+        b = profile["burst"]
+        v["_freight_burst"] = windowed_residual(v, freight_residual(v, b["expected_freight"]), b["window"])
+    keys = v["order_id"].astype(str) + "|" + v["order_item_id"].astype(str)
+    if history is not None and len(history):
+        hist = set(history["order_id"].astype(str) + "|" + history["order_item_id"].astype(str))
+        v["_key_in_history"] = keys.isin(hist)
+    else:
+        v["_key_in_history"] = False
     return v
+
+
+EXTRA_RULES = ("hist", "ctx", "burst")
+
+
+def build_extra_rules(profile: dict) -> list[Rule]:
+    """Review extensions: rules a practitioner would add once the deterministic suite is in place.
+
+    hist:  a key may not repeat a key that was already loaded in an earlier batch (Uniqueness);
+    ctx:   price inside its category's log-price band, learned on clean training data (contextual outliers);
+    burst: rolling median of the freight residual over consecutive orders (collective outliers).
+    """
+    return [
+        Rule("hist:order_id+order_item_id", "U",
+             E.ExpectColumnValuesToBeInSet(column="_key_in_history", value_set=[False])),
+        Rule("ctx:price_by_category", "S",
+             E.ExpectColumnValuesToBeBetween(column="_price_ctx_excess", min_value=0, max_value=0)),
+        Rule("burst:freight_by_seller_state", "S",
+             E.ExpectColumnValuesToBeBetween(column="_freight_burst", max_value=profile["burst"]["threshold"])),
+    ]
 
 
 def build_rules(profile: dict, stat_method: str | None = None) -> list[Rule]:

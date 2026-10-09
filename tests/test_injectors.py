@@ -51,7 +51,8 @@ def test_injector_changes_only_labeled_cells(clean, atype, subtype):
         assert changed_ids <= labeled, f"{col}: unlabeled rows changed"
         if changed_ids:
             # only the labeled column may change for those rows
-            cols_for_rows = set(labels.loc[labels["_row_id"].isin(changed_ids), "column"])
+            cols_for_rows = {part for v in labels.loc[labels["_row_id"].isin(changed_ids), "column"]
+                             for part in str(v).split(",")}
             assert col in cols_for_rows, f"{col} changed but labels say {cols_for_rows}"
     # every labeled row really changed (no silent no-ops)
     diff = ~np.column_stack([_same(before[c], after[c]) for c in before.columns]).all(axis=1)

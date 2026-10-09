@@ -8,7 +8,7 @@ from __future__ import annotations
 import pandas as pd
 
 from dq.config import TRAIN_END, rng as make_rng
-from dq.inject import duplicates, missing, outliers, schema
+from dq.inject import duplicates, missing, novel, outliers, schema
 from dq.inject.base import InjectionContext, InjectionResult, split_counts
 from dq.inject.drift import DriftResult, apply_drift
 
@@ -17,11 +17,12 @@ REGISTRY = {
     duplicates.TYPE: duplicates.SUBTYPES,
     schema.TYPE: schema.SUBTYPES,
     outliers.TYPE: outliers.SUBTYPES,
+    novel.TYPE: novel.SUBTYPES,
 }
 
 # Collective outliers claim contiguous blocks, so they run before the uniform injectors.
 ORDER = [(outliers.TYPE, "collective"), (duplicates.TYPE, None), (schema.TYPE, None),
-         (outliers.TYPE, None), (missing.TYPE, None)]
+         (outliers.TYPE, None), (missing.TYPE, None), (novel.TYPE, None)]
 
 
 def plan_counts(n_rows: int, cfg: dict) -> dict[tuple[str, str], int]:

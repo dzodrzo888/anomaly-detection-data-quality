@@ -25,7 +25,9 @@ class Split:
 
 def get_dataset(clean: pd.DataFrame, rate: float, seed: int, injection_config: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load the injected dataset from cache, or create it."""
-    tag = f"r{rate:g}_s{seed}"
+    stem = injection_config.rsplit("/", 1)[-1].removesuffix(".yaml")
+    # the base config keeps the original cache names; any other config gets its own files
+    tag = f"r{rate:g}_s{seed}" + ("" if stem == "injection_base" else f"_{stem}")
     dp, lp = INTERIM_DIR / f"dirty_{tag}.parquet", INTERIM_DIR / f"labels_{tag}.parquet"
     if dp.exists() and lp.exists():
         return pd.read_parquet(dp), pd.read_parquet(lp)
@@ -50,13 +52,17 @@ def make_split(clean: pd.DataFrame, dirty: pd.DataFrame, labels: pd.DataFrame) -
     )
 
 
-def run_model(name: str, params: dict, split: Split, regime: str, structural: bool, seed: int,
+def run_model(name: str, params: dict, split: Split, regime: str, structural: bool | str, seed: int,
               q: float) -> dict:
-    """Fit features + model under a training regime; return scores, predictions and cost."""
+    """Fit features + model under a training regime; return scores, predictions and cost.
+
+    `structural` is either a bool (True = "structural", False = "base") or a feature-set name.
+    """
+    fset = structural if isinstance(structural, str) else ("structural" if structural else "base")
     tracemalloc.start()
     t0 = time.perf_counter()
     fit_df = {"clean": split.train_clean, "contaminated": split.train_dirty, "transductive": split.test}[regime]
-    fb = FeatureBuilder(structural=structural).fit(fit_df)
+    fb = FeatureBuilder.from_set(fset).fit(fit_df)
     X_fit, X_test = fb.transform(fit_df), fb.transform(split.test)
     model = make_model(name, seed, **params)
     if regime == "transductive" and name == "lof":

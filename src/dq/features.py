@@ -9,6 +9,17 @@ Feature groups (roadmap Phase 7):
 - structural (optional, `structural=True`): key duplicate count, ID format, product->category mismatch.
   These encode what rules check; the ablation with/without them is part of the results.
 
+Feature sets used in the experiments (`FEATURE_SETS`):
+- structural: everything above;
+- base:       without the structural group;
+- raw:        generic encoding only, no domain knowledge: signed-log numbers, calendar parts of every
+              timestamp that recur every week (weekday, hour), frequency-encoded categories and is-null flags (a value that
+              fails to parse counts as null). Absolute time is left out on purpose: a first version encoded
+              timestamps as days since a fixed origin, so every 2018 row lay outside the 2017 training range
+              and LOF flagged 85 % of all rows; month
+              was dropped for the same reason (unseen or rare months look novel). No durations, no derived ratios, no structural flags. This is the ablation that tests
+              whether a detector finds anomalies nobody encoded for it (Section 3.3).
+
 Scaling: continuous features are robust-scaled (median / IQR); binary indicators are standardised
 with a variance floor, (x - p) / sqrt(max(p, 1e-3)(1 - p)), so a flag that never occurs in training
 still gets a large value. Everything is clipped to +-50.
@@ -37,13 +48,25 @@ def _slog(x: pd.Series) -> pd.Series:
     return np.sign(x) * np.log1p(np.abs(x))
 
 
+FEATURE_SETS = ("structural", "base", "raw")
+
+
 class FeatureBuilder:
-    def __init__(self, structural: bool = True):
-        self.structural = structural
+    def __init__(self, structural: bool = True, raw: bool = False):
+        self.structural = structural and not raw
+        self.raw = raw
         self.fitted = False
+
+    @classmethod
+    def from_set(cls, feature_set: str) -> "FeatureBuilder":
+        if feature_set not in FEATURE_SETS:
+            raise ValueError(f"unknown feature set {feature_set}")
+        return cls(structural=feature_set == "structural", raw=feature_set == "raw")
 
     # ---- raw (unscaled) features -------------------------------------------------------------
     def _raw(self, df: pd.DataFrame) -> pd.DataFrame:
+        if self.raw:
+            return self._generic(df)
         f = {}
         num = {c: pd.to_numeric(df[c], errors="coerce") for c in CONT_NUM}
         for c, x in num.items():
@@ -74,6 +97,25 @@ class FeatureBuilder:
             mode_cat = df["product_id"].map(self.product_category_) if self.fitted else np.nan
             bins["str_category_mismatch"] = (pd.Series(mode_cat, index=df.index).notna()
                                              & (df["product_category"] != mode_cat)).astype(float)
+        return pd.DataFrame(f, index=df.index), pd.DataFrame(bins, index=df.index)
+
+    def _generic(self, df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Feature set `raw`: what a generic encoder produces without knowing the domain."""
+        f, bins = {}, {}
+        for c in CONT_NUM:
+            x = pd.to_numeric(df[c], errors="coerce")
+            f[f"num_{c}"] = _slog(x)
+            bins[f"null_{c}"] = x.isna().astype(float)
+        for c in TS_COLS:
+            t = pd.to_datetime(df[c], format=TS_FORMAT, errors="coerce")
+            f[f"weekday_{c}"] = t.dt.weekday.astype(float)
+            f[f"hour_{c}"] = t.dt.hour.astype(float)
+            bins[f"null_{c}"] = t.isna().astype(float)
+        for c in CAT_COLS:
+            f[f"freq_{c}"] = df[c].map(self.freq_[c]).astype(float).fillna(0.0) if self.fitted else np.nan
+            bins[f"null_{c}"] = df[c].isna().astype(float)
+        for c in ID_COLS:
+            bins[f"null_{c}"] = df[c].isna().astype(float)
         return pd.DataFrame(f, index=df.index), pd.DataFrame(bins, index=df.index)
 
     # ---- fit / transform -----------------------------------------------------------------------

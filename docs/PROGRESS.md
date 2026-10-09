@@ -1,6 +1,6 @@
 # Progress tracker: practical part of the thesis
 
-Last updated: 2026-10-04
+Last updated: 2026-10-09
 
 ## Phase status
 
@@ -17,6 +17,7 @@ Last updated: 2026-10-04
 | 8 | Experiments | done (Track A: 3 rates x 5 seeds; Track B: 9 scenarios x 2 references x 5 seeds) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
 | 9 | BigQuery layer | done (manual console run, 2026-10-04): GX = DuckDB = BigQuery row for row | `src/dq/rules/sql_rules.py`, `scripts/bigquery_bundle.py`, `results/bigquery/` | Architecture + Results |
 | 10 | Writing | not started | | Ch. 5-9 |
+| 12 | Review extensions | done except the BigQuery console run: held-out types, raw features, stronger rules, subtle bursts, natural anomalies, holdout tuning, scale test; BigQuery ML + 100x bundle prepared | `scripts/run_review.py`, `tune_rules.py`, `tune.py --holdout`, `scale_test.py`, `bigquery_ml_bundle.py`, `results/review/`, tables r1-r7 | Results 7.x / Discussion / Threats (writeup section 10) |
 | 11 | Optional tool | done: `dqmon` CLI (fit / scan / rules / demo), 3 tests | `src/dq/monitor.py`, `src/dq/cli.py`, `scripts/eval_hybrid.py` | Discussion (practical implications) |
 
 ## How the code maps to the theory chapters
@@ -108,8 +109,34 @@ Last updated: 2026-10-04
     violations are *errors* (P 0.82), ML-only flags are *warnings* for review (27 % of warnings are real anomalies in the
     demo, ~5x the base rate), each with the violated rules or the most deviating features as explanation.
 
+## Review extensions (2026-10-09) - see docs/THESIS_WRITEUP.md section 10
+
+17. **The main comparison is partly circular.** The clean reference was built by removing rows that break the same
+    conditions the rules check (same 1-BRL tolerance); every schema injector has its own rule. Rule precision and
+    100 % schema recall are expected by construction.
+18. **Held-out anomaly types** (no rule or feature written for them): rules_det recall 0.29 vs LOF 0.47, autoencoder
+    0.40. ML catches unit shifts (0.97) and swapped columns (0.74) that rules miss (≈0.01); rules catch truncated text
+    (1.00) and a timezone shift (0.69) by accident; "valid but wrong" values (stale state, mean imputation) defeat both.
+    Overall F1 still favours rules (0.64 vs 0.45).
+19. **Domain features carry part of the ML result.** With the domain-free `raw` set, PR-AUC drops 0.612 → 0.480
+    (autoencoder) and 0.595 → 0.482 (LOF); recall on structural errors falls to 5-16 %; contextual recall keeps
+    LOF 0.41 / AE 0.31 (from 0.63 / 0.59).
+20. **Stronger rules:** log-scale statistical rules double modified-z precision but still lose F1; a key-vs-history
+    rule fixes retry duplicates (1.00); a windowed burst rule matches LOF on collective outliers (0.40 vs 0.37, F1
+    0.747, the only extension that beats rules_det); a per-category price band catches only 0.20 of contextual
+    outliers at its best threshold (ML keeps that advantage).
+21. **Truly collective anomalies (x1.2-1.5 bursts) defeat every record-level method** (max 0.35, at very low precision).
+22. **Real anomalies:** ML trained on clean history finds 83-84 % of the 1,019 natural anomalies (PR-AUC ~0.82);
+    trained on the uncleaned history it finds only 12-19 % - recurring errors are learned as normal.
+23. **Tuning on a 2017 holdout** changes no conclusion (PR-AUC within 0.015 in 11 of 12 cells).
+24. **Scale:** DuckDB SQL rules check 6.1 M rows in 2.7 s with exactly k x the flagged rows; LOF fit grows x140 for
+    x10 data (215 s at 500k rows); IF and the autoencoder stay near-linear.
+
 ## Open items / decisions for the author
 
 - [x] Autoencoders are in the assignment (D1, confirmed by the author).
 - [x] BigQuery console run done; no credentials were stored on the Mac and the work account was not used.
+- [ ] **BigQuery console run of `exports/bigquery_ml_bundle/`** (BigQuery ML autoencoder + k-means, rules on
+      0.6 M / 6.1 M rows), then `python scripts/bigquery_ml_bundle.py compare`. Needs the thesis Google account in the
+      browser; no credentials on this Mac (the work gcloud login must not be used).
 - [ ] Check the Olist licence (CC BY-NC-SA 4.0 on Kaggle) before any public demo of a tool (Phase 11).

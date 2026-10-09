@@ -49,6 +49,20 @@ unzip /tmp/olist.zip -d data/raw
 .venv/bin/python scripts/make_report.py                 # thesis tables and figures
 ```
 
+### Review extensions (docs/decisions.md D11-D16, docs/THESIS_WRITEUP.md section 10)
+
+```bash
+.venv/bin/python scripts/tune_rules.py                  # thresholds of the extra rules, seed 0 only
+.venv/bin/python scripts/tune.py --holdout              # ML tuning that never reads 2018
+.venv/bin/python scripts/run_review.py all              # rules, raw features, held-out types, subtle bursts, natural anomalies
+.venv/bin/python scripts/run_review.py holdout          # re-evaluate configurations whose tuning changed
+.venv/bin/python scripts/scale_test.py                  # DuckDB SQL 1x-100x, GX, ML fit/score vs size
+.venv/bin/python scripts/make_review_report.py          # tables r1-r7, figures r7-r8
+.venv/bin/python scripts/bigquery_ml_bundle.py export   # BigQuery ML + 100x rule run as a console bundle
+.venv/bin/python scripts/bigquery_ml_bundle.py compare  # after the console run
+```
+On macOS, long runs stop while the machine sleeps; prefix them with `caffeinate -i`.
+
 ## `dqmon`: the hybrid monitor as a command-line tool (Phase 11)
 
 The experiments' best practical combination, packaged: deterministic rules (Great Expectations) plus an
@@ -80,14 +94,14 @@ sql/bigquery/     generated BigQuery rule SQL
 src/dq/
   ingest.py       raw CSV -> 4 source-service schemas
   etl.py          central table + clean reference
-  inject/         missing.py, duplicates.py, schema.py, outliers.py, drift.py
+  inject/         missing.py, duplicates.py, schema.py, outliers.py, drift.py, novel.py (held-out types)
   rules/          GX suite, learned rule profile, SQL rule generator
   features.py     feature engineering for the ML detectors
   models/         iforest.py, lof.py, autoencoder.py
   drift_detect.py batch-level drift detectors
   evaluate.py     metrics
 scripts/          make_dataset, tune, run_track_a, run_track_b, bigquery_check, make_report
-results/          tables/*.md, figures/*.png, track_a/, track_b/, bigquery/
+results/          tables/*.md, figures/*.png, track_a/, track_b/, bigquery/, review/
 tests/            injector unit tests
 ```
 
