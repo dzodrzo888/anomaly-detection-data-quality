@@ -23,7 +23,7 @@ import pandas as pd
 from dq.config import ID_COLS, SEED, TS_COLS
 from dq.features import FeatureBuilder
 from dq.models import make_model
-from dq.rules import RuleBaseline, STAT_METHODS
+from dq.rules import FAMILIES, RuleBaseline
 from dq.rules.gx_suite import build_rules
 
 DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical"}
@@ -67,7 +67,7 @@ class Monitor:
     def scan(self, df: pd.DataFrame, top_k: int = 3) -> pd.DataFrame:
         df = df.reset_index(drop=True)
         _, hits, _ = self._rules.predict(df)
-        det_cols = [c for c in hits.columns if c.split(":")[0] not in STAT_METHODS]
+        det_cols = [c for c in hits.columns if c.split(":")[0] not in FAMILIES]
         hits = hits[det_cols].loc[df["_row_id"]]
         dim_of = {r.name: DIMENSION_NAMES[r.dimension] for r in build_rules(self._rules.profile)}
 

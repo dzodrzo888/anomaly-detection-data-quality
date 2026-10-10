@@ -42,3 +42,50 @@ Injected copies receive a new `_row_id` and are labeled; the original stays clea
 
 ## D10. Non-overlapping injection
 A row receives at most one anomaly, so per-type recall is interpretable.
+
+# Review extensions (2026-10-09)
+
+Added after an external review of the repository against the thesis text. Each extension was specified before
+its first run; the parameters that are tuned are tuned on the seed-0 injection only, like the ML models.
+The original results (`results/track_a`, `results/track_b`, tables a*/b*) are unchanged; `rules_det` reproduces
+them exactly. New outputs live in `results/review/` and tables `results/tables/r*.md`.
+
+## D11. Held-out anomaly types
+Six subtypes (`inject/novel.py`: unit_shift, swapped_values, upstream_imputation, timezone_shift, truncated_text,
+stale_reference) that no rule and no feature was written for, chosen from the causes in Section 2.3.
+*Why:* the main injection and the rule suite were written by the same author and map one to one (every schema
+subtype has "its" rule), so the main comparison cannot test the claim that ML finds what nobody anticipated.
+Caveat: the held-out types were chosen by someone who knows the rule suite; some are visible to it by accident,
+some by design are not. They are a probe, not an unbiased sample of real errors.
+
+## D12. Domain-free `raw` feature set for the ML detectors
+Numbers, calendar parts of timestamps (weekday, hour), frequency-encoded categories, null flags - no durations, ratios,
+category-relative price or structural flags.
+*Why:* the `base` ablation still contains hand-made features (e.g. `drv_price_vs_category` is a per-category price
+rule written as a feature). `raw` measures how much of the ML result is feature engineering.
+
+## D13. Stronger rule baseline
+Log-scale statistical rules (`logz`, `logmodz`, `logiqr`), uniqueness against already-loaded batches (`hist`),
+a per-category price band (`ctx`) and a windowed freight-residual rule for bursts (`burst`). `ctx` and `burst`
+thresholds are selected on seed 0 by F1 (`scripts/tune_rules.py`, `configs/tuned_rules.yaml`).
+*Why:* a reviewer can argue that "rules get 0 % on contextual/collective outliers" only shows that nobody wrote
+such rules; these variants show what a rule author who anticipates them achieves.
+
+## D14. Subtle collective outliers
+A second injection (`configs/injection_subtle_collective.yaml`) with freight x1.2-1.5 instead of x1.8-2.6.
+*Why:* with x1.8-2.6 each row is a mild point outlier on its own (global modified z-score already caught 72 %);
+the subtle version is closer to Chandola's definition (only the group is anomalous).
+
+## D15. Natural anomalies and tuning without the test period
+- The 1,019 rows that the clean reference removed from 2018 (`docs/natural_issues.md`) are used as a real-anomaly
+  test set, labelled by removal reason. Rules check the same conditions that defined the removal, so rule recall
+  is high by construction; the ML results are the informative part.
+- `scripts/tune.py --holdout` tunes on an injected Oct-Dec 2017 validation window (fit on Jan-Sep 2017) and never
+  reads 2018. Configurations whose selection changes are re-evaluated (`run_review.py holdout`).
+
+## D16. Scale and in-warehouse ML
+- `scripts/scale_test.py`: the rule SQL on 1x-100x replicated data in DuckDB (counts checked to scale exactly),
+  GX at small factors, and ML fit/score times vs training size.
+- `scripts/bigquery_ml_bundle.py`: an autoencoder and k-means detector in BigQuery ML on the same feature matrix,
+  with ML.DETECT_ANOMALIES at contamination 0.05 (= D8). Prepared as a manual console run like Phase 9;
+  **not executed in this review** (no BigQuery credentials on the machine).

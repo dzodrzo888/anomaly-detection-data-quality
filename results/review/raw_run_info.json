@@ -1,0 +1,65 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "experiment": "raw",
+  "tuned": {
+    "autoencoder": {
+      "clean": {
+        "bottleneck": 16,
+        "hidden": 32
+      },
+      "contaminated": {
+        "bottleneck": 16,
+        "hidden": 64
+      },
+      "transductive": {
+        "bottleneck": 16,
+        "hidden": 32
+      }
+    },
+    "iforest": {
+      "clean": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      },
+      "contaminated": {
+        "max_samples": 8192,
+        "n_estimators": 100
+      },
+      "transductive": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      }
+    },
+    "lof": {
+      "clean": {
+        "n_neighbors": 50
+      },
+      "contaminated": {
+        "n_neighbors": 100
+      },
+      "transductive": {
+        "n_neighbors": 100
+      }
+    }
+  },
+  "tuned_rules": {
+    "burst_quantile": 0.999,
+    "burst_window": 15,
+    "ctx_method": "quantile",
+    "ctx_param": 0.999
+  },
+  "seconds": 966.6588086250122
+}

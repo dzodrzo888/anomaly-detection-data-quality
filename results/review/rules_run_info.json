@@ -1,0 +1,340 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "experiment": "rules",
+  "tuned": {
+    "autoencoder": {
+      "clean": {
+        "bottleneck": 16,
+        "hidden": 32
+      },
+      "contaminated": {
+        "bottleneck": 16,
+        "hidden": 64
+      },
+      "transductive": {
+        "bottleneck": 16,
+        "hidden": 32
+      }
+    },
+    "iforest": {
+      "clean": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      },
+      "contaminated": {
+        "max_samples": 8192,
+        "n_estimators": 100
+      },
+      "transductive": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      }
+    },
+    "lof": {
+      "clean": {
+        "n_neighbors": 50
+      },
+      "contaminated": {
+        "n_neighbors": 100
+      },
+      "transductive": {
+        "n_neighbors": 100
+      }
+    }
+  },
+  "tuned_rules": {
+    "burst_quantile": 0.999,
+    "burst_window": 15,
+    "ctx_method": "quantile",
+    "ctx_param": 0.999
+  },
+  "seconds": 335.93208499997854,
+  "rule_profile": {
+    "extra_params": {
+      "ctx_method": "quantile",
+      "ctx_param": 0.999,
+      "burst_window": 15,
+      "burst_quantile": 0.999
+    },
+    "contextual": {
+      "n_categories": 54,
+      "price_global": [
+        1.791759469228055,
+        7.601397337069996
+      ]
+    },
+    "log_stats": {
+      "price": {
+        "mean": 4.336181600511028,
+        "std": 0.9139672765050172,
+        "median": 4.303929948937459,
+        "mad": 0.5927998858887036,
+        "q1": 3.711130063048756,
+        "q3": 4.911919321157098,
+        "iqr": 1.2007892581083426
+      },
+      "freight_value": {
+        "mean": 2.8876917676331715,
+        "std": 0.47344700346033225,
+        "median": 2.8390784635086144,
+        "mad": 0.18936383941936752,
+        "q1": 2.6651427000909336,
+        "q3": 3.0483247236731614,
+        "iqr": 0.38318202358222786
+      },
+      "order_payment_value": {
+        "mean": 4.784773589874264,
+        "std": 0.8307118706026102,
+        "median": 4.734706107337125,
+        "mad": 0.5370531335833286,
+        "q1": 4.200279909821502,
+        "q3": 5.27556037942542,
+        "iqr": 1.0752804696039187
+      },
+      "product_weight_g": {
+        "mean": 6.758424419725345,
+        "std": 1.320891343476807,
+        "median": 6.68586094706836,
+        "mad": 0.9155413875153737,
+        "q1": 5.707110264748875,
+        "q3": 7.523481312573497,
+        "iqr": 1.8163710478246218
+      }
+    },
+    "burst": {
+      "window": 15,
+      "threshold": 0.8562129741017368
+    },
+    "required_columns": [
+      "order_id",
+      "customer_id",
+      "product_id",
+      "seller_id",
+      "order_item_id",
+      "purchase_ts",
+      "approved_ts",
+      "estimated_delivery_ts",
+      "price",
+      "freight_value",
+      "order_payment_value",
+      "payment_installments",
+      "product_weight_g",
+      "product_length_cm",
+      "product_height_cm",
+      "product_width_cm",
+      "product_photos_qty",
+      "order_status",
+      "payment_type",
+      "product_category",
+      "customer_state",
+      "seller_state"
+    ],
+    "nullable_columns": [
+      "delivered_carrier_ts",
+      "delivered_customer_ts"
+    ],
+    "allowed_values": {
+      "order_status": [
+        "approved",
+        "canceled",
+        "delivered",
+        "invoiced",
+        "processing",
+        "shipped"
+      ],
+      "payment_type": [
+        "boleto",
+        "credit_card",
+        "debit_card",
+        "voucher"
+      ],
+      "product_category": [
+        "agro_industry_and_commerce",
+        "air_conditioning",
+        "art",
+        "arts_and_craftmanship",
+        "audio",
+        "auto",
+        "baby",
+        "bed_bath_table",
+        "books_general_interest",
+        "books_imported",
+        "books_technical",
+        "cds_dvds_musicals",
+        "christmas_supplies",
+        "cine_photo",
+        "computers",
+        "computers_accessories",
+        "consoles_games",
+        "construction_tools_construction",
+        "construction_tools_lights",
+        "construction_tools_safety",
+        "cool_stuff",
+        "costruction_tools_garden",
+        "costruction_tools_tools",
+        "diapers_and_hygiene",
+        "drinks",
+        "dvds_blu_ray",
+        "electronics",
+        "fashio_female_clothing",
+        "fashion_bags_accessories",
+        "fashion_childrens_clothes",
+        "fashion_male_clothing",
+        "fashion_shoes",
+        "fashion_sport",
+        "fashion_underwear_beach",
+        "fixed_telephony",
+        "flowers",
+        "food",
+        "food_drink",
+        "furniture_bedroom",
+        "furniture_decor",
+        "furniture_living_room",
+        "furniture_mattress_and_upholstery",
+        "garden_tools",
+        "health_beauty",
+        "home_appliances",
+        "home_appliances_2",
+        "home_comfort_2",
+        "home_confort",
+        "home_construction",
+        "housewares",
+        "industry_commerce_and_business",
+        "kitchen_dining_laundry_garden_furniture",
+        "la_cuisine",
+        "luggage_accessories",
+        "market_place",
+        "music",
+        "musical_instruments",
+        "office_furniture",
+        "party_supplies",
+        "pc_gamer",
+        "perfumery",
+        "pet_shop",
+        "security_and_services",
+        "signaling_and_security",
+        "small_appliances",
+        "small_appliances_home_oven_and_coffee",
+        "sports_leisure",
+        "stationery",
+        "tablets_printing_image",
+        "telephony",
+        "toys",
+        "watches_gifts"
+      ],
+      "customer_state": [
+        "AC",
+        "AL",
+        "AM",
+        "AP",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MA",
+        "MG",
+        "MS",
+        "MT",
+        "PA",
+        "PB",
+        "PE",
+        "PI",
+        "PR",
+        "RJ",
+        "RN",
+        "RO",
+        "RR",
+        "RS",
+        "SC",
+        "SE",
+        "SP",
+        "TO"
+      ],
+      "seller_state": [
+        "AM",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MG",
+        "MS",
+        "MT",
+        "PA",
+        "PB",
+        "PE",
+        "PR",
+        "RJ",
+        "RN",
+        "RO",
+        "RS",
+        "SC",
+        "SE",
+        "SP"
+      ]
+    },
+    "installments_range": [
+      1,
+      24
+    ],
+    "payment_tolerance": 1.0,
+    "stats": {
+      "price": {
+        "mean": 121.26169771882222,
+        "std": 185.74640529408333,
+        "median": 72.99,
+        "mad": 40.699999999999996,
+        "q1": 39.9,
+        "q3": 134.9,
+        "iqr": 95.0
+      },
+      "freight_value": {
+        "mean": 19.442467289719627,
+        "std": 14.37678761053884,
+        "median": 16.1,
+        "mad": 3.169999999999998,
+        "q1": 13.37,
+        "q3": 20.08,
+        "iqr": 6.709999999999999
+      },
+      "order_payment_value": {
+        "mean": 180.57075409506584,
+        "std": 300.12377775526994,
+        "median": 112.83,
+        "mad": 55.339999999999996,
+        "q1": 65.705,
+        "q3": 194.5,
+        "iqr": 128.79500000000002
+      },
+      "product_weight_g": {
+        "mean": 2201.919947743945,
+        "std": 3930.785352885105,
+        "median": 800.0,
+        "mad": 600.0,
+        "q1": 300.0,
+        "q3": 1850.0,
+        "iqr": 1550.0
+      }
+    },
+    "sources": {
+      "customer_id": "<99441 values>",
+      "product_id": "<32951 values>",
+      "seller_id": "<3095 values>",
+      "product_category": "<32341 values>"
+    }
+  }
+}

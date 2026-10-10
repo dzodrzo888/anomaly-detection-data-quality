@@ -1,0 +1,151 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "experiment": "subtle",
+  "tuned": {
+    "autoencoder": {
+      "clean": {
+        "bottleneck": 16,
+        "hidden": 32
+      },
+      "contaminated": {
+        "bottleneck": 16,
+        "hidden": 64
+      },
+      "transductive": {
+        "bottleneck": 16,
+        "hidden": 32
+      }
+    },
+    "iforest": {
+      "clean": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      },
+      "contaminated": {
+        "max_samples": 8192,
+        "n_estimators": 100
+      },
+      "transductive": {
+        "max_samples": 8192,
+        "n_estimators": 300
+      }
+    },
+    "lof": {
+      "clean": {
+        "n_neighbors": 50
+      },
+      "contaminated": {
+        "n_neighbors": 100
+      },
+      "transductive": {
+        "n_neighbors": 100
+      }
+    }
+  },
+  "tuned_rules": {
+    "burst_quantile": 0.999,
+    "burst_window": 15,
+    "ctx_method": "quantile",
+    "ctx_param": 0.999
+  },
+  "seconds": 571.8472333329846,
+  "injection": {
+    "total_rate": 0.05,
+    "mix": {
+      "missing": 0.25,
+      "duplicate": 0.15,
+      "schema": 0.3,
+      "outlier": 0.3
+    },
+    "subtypes": {
+      "missing": {
+        "mcar": 1,
+        "mar": 1,
+        "mnar": 1,
+        "placeholder": 1
+      },
+      "duplicate": {
+        "exact": 1,
+        "near": 1,
+        "retry": 1,
+        "rekeyed": 1
+      },
+      "schema": {
+        "negative_price": 1,
+        "invalid_status": 1,
+        "malformed_id": 1,
+        "malformed_timestamp": 1,
+        "orphan_fk": 1,
+        "fd_violation": 1,
+        "delivered_before_purchase": 1,
+        "payment_mismatch": 1
+      },
+      "outlier": {
+        "point": 1,
+        "contextual": 1,
+        "collective": 1
+      }
+    },
+    "params": {
+      "mar": {
+        "column": "product_weight_g",
+        "depends_on": "product_category",
+        "n_groups": 3,
+        "boost": 20
+      },
+      "mnar": {
+        "column": "price",
+        "power": 2.0
+      },
+      "near": {
+        "max_jitter_seconds": 120
+      },
+      "retry": {
+        "max_delay_weeks": 3
+      },
+      "point": {
+        "ranges": {
+          "price": [
+            20,
+            100
+          ],
+          "freight_value": [
+            20,
+            50
+          ],
+          "product_weight_g": [
+            20,
+            50
+          ]
+        }
+      },
+      "contextual": {
+        "factor_range": [
+          5,
+          10
+        ],
+        "global_cap": 260.0
+      },
+      "collective": {
+        "burst_size": 25,
+        "factor_range": [
+          1.2,
+          1.5
+        ]
+      }
+    }
+  }
+}
