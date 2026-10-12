@@ -94,3 +94,12 @@ the subtle version is closer to Chandola's definition (only the group is anomalo
   in `results/bigquery_ml/attempt1_variance_floor/`). The autoencoder trains for 40 iterations without early
   stopping (its default stopping halted at 11). The dataset lives in `europe-west3`, not the EU multi-region
   (`configs/bigquery.yaml` corrected).
+
+## D17. LOF threshold reference (fix, 2026-10-12)
+- The D8 threshold needs the training-score distribution. For LOF in novelty mode, `score_samples` on the training
+  rows makes each row its own nearest neighbour and biases the scores low (scikit-learn warns about this). LOF now
+  stores the in-sample `negative_outlier_factor_` at fit time, and every caller takes training scores through
+  `dq.models.training_scores` (Track A, Track B, the hybrid, `run_review.py`, `dqmon`).
+- Rerun only what depends on it: `run_track_a.py --models lof --merge`, Track B, the hybrid, and
+  `run_review.py raw heldout subtle natural holdout --models lof` (merges, replacing only the LOF rows).
+  Threshold-free metrics and every other method are unchanged; the effect is in write-up 10.8.

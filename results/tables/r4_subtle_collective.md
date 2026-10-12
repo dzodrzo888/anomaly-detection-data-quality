@@ -13,5 +13,5 @@
 | iforest [tuned, contaminated, structural] |                      0.032 | 0.014 |                                             0.036 |
 | iforest [tuned, transductive, raw]        |                      0.054 | 0.013 |                                             0.064 |
 | iforest [tuned, transductive, structural] |                      0.034 | 0.012 |                                             0.042 |
-| lof [tuned, clean, raw]                   |                      0.116 | 0.02  |                                             0.252 |
-| lof [tuned, clean, structural]            |                      0.19  | 0.038 |                                             0.368 |
+| lof [tuned, clean, raw]                   |                      0.104 | 0.02  |                                             0.237 |
+| lof [tuned, clean, structural]            |                      0.177 | 0.038 |                                             0.357 |

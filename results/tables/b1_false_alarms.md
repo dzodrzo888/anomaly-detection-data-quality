@@ -9,6 +9,6 @@
 | fixed       | stat_tests  |  0.941 | 0     |
 | rolling     | autoencoder |  0.512 | 0.071 |
 | rolling     | iforest     |  0.065 | 0.013 |
-| rolling     | lof         |  0.5   | 0     |
+| rolling     | lof         |  0.412 | 0     |
 | rolling     | rules_gx    |  0.559 | 0     |
 | rolling     | stat_tests  |  0.265 | 0     |

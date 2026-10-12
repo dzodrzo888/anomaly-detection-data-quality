@@ -18,7 +18,7 @@ threats (8.3, 8.4) were updated. The original numbers in sections 7-9 are unchan
 | Metrics: precision, recall, F1, ROC-AUC | + PR-AUC and recall *per anomaly subtype* | Classes are highly imbalanced (1-10 %); ROC-AUC looks optimistic there |
 | `is_anomaly` + `anomaly_type` column in the data | Separate label table keyed by `_row_id` | A label column inside the data risks leaking into features |
 | "Contamination parameter for IF and LOF" | Threshold = 95th percentile of *training* scores | The true contamination is unknown in production (D8) |
-| LOF better than IF on contextual anomalies (3.2.2 hypothesis) | Confirmed: LOF 0.63, **autoencoder 0.59**, IF 0.03 | Local density (LOF) and reconstruction of the joint pattern (autoencoder) both see context; IF's random single-feature splits do not |
+| LOF better than IF on contextual anomalies (3.2.2 hypothesis) | Confirmed: LOF 0.62, **autoencoder 0.59**, IF 0.03 | Local density (LOF) and reconstruction of the joint pattern (autoencoder) both see context; IF's random single-feature splits do not |
 | ML expected to win on drift | It does not, at usable thresholds (F14). The autoencoder *reacts* most to drift, but its alarms are dominated by natural drift | Natural drift in the real data dominates; see 7.4 |
 | A single "rules OR ML" hybrid is optimal | The plain OR lowers F1 even with the best ML partner, the **autoencoder** (chosen over LOF); a two-tier design works (F16) | See 8.2 |
 | BigQuery "upload" as a pipeline step | BigQuery used to verify portability and measure runtime of the same checks | Avoided storing credentials locally; see 6.6 |
@@ -47,7 +47,7 @@ threats (8.3, 8.4) were updated. The original numbers in sections 7-9 are unchan
   Chandola et al.'s point/contextual/collective split; data drift (input distribution only, no target, so it is data
   drift, not concept drift).
 - **3.2.1/3.2.2 testable hypothesis** from the outline ("LOF better than IF on contextual anomalies"): **confirmed**,
-  LOF 0.63 vs IF 0.03 recall on contextual outliers (F12). The **autoencoder** (3.2.3) is close to LOF (0.59), which
+  LOF 0.62 vs IF 0.03 recall on contextual outliers (F12). The **autoencoder** (3.2.3) is close to LOF (0.59), which
   supports the 3.2.3 claim that reconstruction models capture relationships between attributes that single-feature
   splits miss.
 - **3.2.3 claim that anomalies in the training data hurt autoencoders:** **confirmed** and quantified. PR-AUC falls
@@ -224,7 +224,9 @@ subtype, 344 per missing subtype and 550 per outlier subtype, out of 110,977 row
 - **Training regimes for the ML models (D5, extended):**
   - *clean:* fit on clean 2017;
   - *contaminated:* fit on injected 2017, the realistic case;
-  - *transductive:* fit on the scanned 2018 data itself, the classical unsupervised use.
+  - *transductive:* fit on the scanned 2018 data itself, the classical unsupervised use. The threshold is then the
+    95th percentile of the test scores themselves, so the flag rate equals 5 % by construction; at the 5 % rate
+    precision ≈ recall for every transductive model. State this when reporting those rows.
 - **Features (`src/dq/features.py`), 58 in total:**
   - log-transformed amounts, weights and dimensions;
   - durations between lifecycle timestamps;
@@ -319,6 +321,9 @@ version of this pipeline diagram to redraw as the figure for 6.1.
   - In the transductive regime, classical in-sample LOF is used (`novelty=False`, `negative_outlier_factor_`).
 - **Scores to binary flags:** score > the 95th percentile of the training scores. Binary flags feed
   precision/recall/F1; raw scores feed ROC-AUC and PR-AUC.
+- **LOF training scores (D17):** for LOF the training-score reference is the in-sample LOF of the fit
+  (`negative_outlier_factor_`), not `score_samples` on the training rows: in novelty mode a training row would be
+  its own nearest neighbour, which biases its LOF low and the threshold with it (10.8).
 
 ### 6.5 Autoencoder
 - PyTorch MLP d → hidden → bottleneck → hidden → d with ReLU, MSE loss, Adam (learning rate 1e-3), batch size 512,
@@ -397,7 +402,7 @@ version of this pipeline diagram to redraw as the figure for 6.1.
 | Rules + modified z-score | 0.150 | 0.835 | 0.254 | – | – |
 | Rules + IQR | 0.146 | 0.846 | 0.249 | – | – |
 | Autoencoder (tuned, clean training) | 0.384 | 0.708 | 0.498 | 0.884 | **0.612** |
-| LOF (tuned, clean training) | 0.275 | 0.767 | 0.405 | **0.894** | 0.595 |
+| LOF (tuned, clean training) | 0.285 | 0.762 | 0.414 | **0.894** | 0.595 |
 | Isolation Forest (tuned, transductive) | 0.396 | 0.393 | 0.394 | 0.838 | 0.264 |
 | Isolation Forest (default ψ = 256, clean) | 0.099 | 0.094 | 0.097 | 0.620 | 0.077 |
 
@@ -406,17 +411,17 @@ version of this pipeline diagram to redraw as the figure for 6.1.
 | Subtype | Rules (det.) | Rules + modified z | Autoencoder | Isolation Forest | LOF |
 |---|---:|---:|---:|---:|---:|
 | duplicate: exact / near / retry | 1.00 / 1.00 / 0.95 | 1.00 / 1.00 / 0.96 | 1.00 / 1.00 / 0.95 | 0.28 / 0.30 / 0.26 | 1.00 / 1.00 / 0.95 |
-| duplicate: rekeyed | 0.01 | 0.24 | 0.06 | 0.02 | 0.08 |
+| duplicate: rekeyed | 0.01 | 0.24 | 0.06 | 0.02 | 0.07 |
 | missing: MCAR / MAR / MNAR | 1.00 | 1.00 | 1.00 | 0.57-0.70 | 1.00 |
-| missing: placeholder | 0.91 | 0.92 | 0.60 | 0.28 | 0.54 |
+| missing: placeholder | 0.91 | 0.92 | 0.60 | 0.28 | 0.53 |
 | schema: format / status / negative price | 1.00 | 1.00 | 0.99-1.00 | 0.40-0.86 | 0.97-1.00 |
 | schema: orphan FK | 1.00 | 1.00 | 0.05 | 0.03 | 0.10 |
 | schema: FD violation | 1.00 | 1.00 | 0.52 | 0.36 | 0.56 |
 | schema: delivered before purchase | 1.00 | 1.00 | 0.60 | 0.02 | 0.94 |
 | schema: payment mismatch | 1.00 | 1.00 | 1.00 | 0.16 | 1.00 |
-| outlier: point | 0.01 | 0.98 | 0.75 | 0.35 | 0.91 |
-| outlier: contextual | 0.00 | 0.10 | 0.59 | 0.03 | **0.63** |
-| outlier: collective | 0.00 | **0.71** | 0.11 | 0.04 | 0.37 |
+| outlier: point | 0.01 | 0.98 | 0.75 | 0.35 | 0.90 |
+| outlier: contextual | 0.00 | 0.10 | 0.59 | 0.03 | **0.62** |
+| outlier: collective | 0.00 | **0.71** | 0.11 | 0.04 | 0.36 |
 
 **Effect of the contamination rate** (`a3_by_rate.md`; F1 at 1 / 5 / 10 %):
 
@@ -424,7 +429,7 @@ version of this pipeline diagram to redraw as the figure for 6.1.
 |---|---:|---:|---:|
 | Rules (det.) | 0.55 | 0.72 | 0.76 |
 | Autoencoder | 0.20 | 0.50 | 0.62 |
-| LOF | 0.13 | 0.41 | 0.55 |
+| LOF | 0.14 | 0.41 | 0.56 |
 | Isolation Forest | 0.17 | 0.39 | 0.37 |
 
 - Recall is almost constant across rates; the F1 drop at 1 % is a precision (base-rate) effect.
@@ -445,7 +450,7 @@ The aggregate hides how much contamination costs on the anomalies ML is needed f
 | Model | clean | contaminated | transductive |
 |---|---:|---:|---:|
 | Isolation Forest | 0.05 | 0.03 | 0.03 |
-| LOF | 0.63 | 0.29 | 0.13 |
+| LOF | 0.62 | 0.28 | 0.13 |
 | Autoencoder | 0.59 | 0.12 | 0.22 |
 
 **Feature ablation** (`a5_feature_ablation.md`; PR-AUC, default hyperparameters, clean training):
@@ -458,7 +463,7 @@ The aggregate hides how much contamination costs on the anomalies ML is needed f
 | Reference | False-alarm rate on the no-drift control |
 |---|---|
 | fixed (2017) | rules 0.88, KS/PSI tests 0.94, LOF 0.82, autoencoder 0.89, IF 0.30 |
-| rolling (8 weeks) | rules 0.56, tests 0.27, LOF 0.50, autoencoder 0.51, IF 0.07 |
+| rolling (8 weeks) | rules 0.56, tests 0.27, LOF 0.41, autoencoder 0.51, IF 0.07 |
 
 - **Reaction (paired AUC, rolling reference):**
   - the autoencoder reacts most (0.72-0.91 across scenarios), then LOF (0.65-0.84) and IF (0.56-0.88);
@@ -466,8 +471,8 @@ The aggregate hides how much contamination costs on the anomalies ML is needed f
   - GX batch rules reach 0.50-0.72 and do not react to 10-25 % price shifts (0.50-0.53).
 - **Usable alarms (attributable detection, rolling):**
   - KS/PSI tests are best: 41 % of drifted weeks for +25 % freight, 24 % for +50 % price, 0-18 % for the others;
-  - ML at most 12 % (rolling reference), GX batch rules 0-8 %;
-  - +5 % missing delivery dates is practically undetected (≤ 4 % for every method).
+  - ML at most 15 % (IF on +50 % price; LOF up to 12 %, autoencoder up to 5 %), GX batch rules 0-8 %;
+  - +5 % missing delivery dates is practically undetected (≤ 7 % for every method).
 
 ### 7.4 Comparative analysis (the core contribution)
 - **Rules win where a condition can be written:**
@@ -476,22 +481,22 @@ The aggregate hides how much contamination costs on the anomalies ML is needed f
   - key-based duplicates (95-100 %).
   - They also win the overall F1 (0.72) at every rate, with by far the best precision (0.83 at 5 %, 0.91 at 10 %).
 - **ML wins where no single-column rule exists:**
-  - contextual outliers: LOF 0.63, autoencoder 0.59, rules 0.00;
-  - collective outliers: LOF 0.37 vs 0.00 for the deterministic rules. The statistical rules do better (0.71) only
+  - contextual outliers: LOF 0.62, autoencoder 0.59, rules 0.00;
+  - collective outliers: LOF 0.36 vs 0.00 for the deterministic rules. The statistical rules do better (0.71) only
     because the burst inflates freight beyond the global bounds.
 - **Nobody catches information-free anomalies:**
-  - rekeyed duplicates (max 0.24);
+  - rekeyed duplicates (max 0.25 across all configurations);
   - orphan foreign keys for ML (0.05-0.10). A well-formed but non-existent ID carries no statistical signal; only a
     lookup against master data finds it.
 - **Between the ML methods:**
-  - LOF > autoencoder on contextual (0.63 vs 0.59) and collective (0.37 vs 0.11) outliers, and on point outliers
-    (0.91 vs 0.75);
-  - autoencoder > LOF on overall precision (0.38 vs 0.28), F1 (0.50 vs 0.41) and PR-AUC (0.61 vs 0.60), and it is
+  - LOF > autoencoder on contextual (0.62 vs 0.59) and collective (0.36 vs 0.11) outliers, and on point outliers
+    (0.90 vs 0.75);
+  - autoencoder > LOF on overall precision (0.38 vs 0.29), F1 (0.50 vs 0.41) and PR-AUC (0.61 vs 0.60), and it is
     cheaper to score (no neighbour search);
   - both lose most of their contextual-outlier recall when trained on contaminated data (autoencoder 0.59 → 0.12,
-    LOF 0.63 → 0.29), so the clean-history requirement applies to both;
+    LOF 0.62 → 0.28), so the clean-history requirement applies to both;
   - Isolation Forest is weakest in this setting unless ψ is raised and training data contain anomalies.
-  - The outline's hypothesis "LOF is better than IF on contextual anomalies" holds clearly (0.63 vs 0.03).
+  - The outline's hypothesis "LOF is better than IF on contextual anomalies" holds clearly (0.62 vs 0.03).
 - **Drift: the outline's expectation that ML wins is only partly supported.**
   - ML scores *react* most to injected drift, the **autoencoder** most of all (paired AUC 0.72-0.91 with a rolling
     reference, ahead of LOF 0.65-0.84 and IF 0.56-0.88).
@@ -530,10 +535,10 @@ Same deterministic rule suite, same 60,862 test rows (5 % injection, seed 1):
 
   | Method | Seconds per run | Peak Python memory |
   |---|---:|---:|
-  | Rules, Great Expectations (validation only) | 18.3 | – |
+  | Rules, Great Expectations (validation only, incl. the 10.3 extensions) | 20.5 | – |
   | Isolation Forest | 7.3-10.0 | about 87-90 MB |
   | **Autoencoder** | 9.2-11.6 | about 87-90 MB |
-  | LOF | 9.7-11.8 | 87 MB, up to 236 MB at k = 100 |
+  | LOF | 9.4-10.1 | 87 MB, up to 236 MB at k = 100 |
 
   All three ML methods run in seconds at this size, so cost does not decide between them here. The difference is in
   how they scale: the autoencoder and Isolation Forest score each row independently and scale linearly, while LOF
@@ -552,9 +557,9 @@ Same deterministic rule suite, same 60,862 test rows (5 % injection, seed 1):
 - **The autoencoder is close to LOF on contextual anomalies** because it reconstructs the *joint* pattern of a row:
   a price that is normal globally but inconsistent with the category, weight and freight of the same row cannot be
   reconstructed well, so its error rises. It is weak on collective outliers (0.11) because each row of a burst is
-  individually plausible and reconstruction looks at one row at a time; LOF does better (0.37) because a burst of
+  individually plausible and reconstruction looks at one row at a time; LOF does better (0.36) because a burst of
   similar rows still lies in a sparse region relative to the clean history. It has the best precision-recall balance
-  of the ML methods (F1 0.50, PR-AUC 0.61) and higher precision than LOF (0.38 vs 0.28), because reconstruction error
+  of the ML methods (F1 0.50, PR-AUC 0.61) and higher precision than LOF (0.38 vs 0.29), because reconstruction error
   grows smoothly with the size of the deviation, so mild natural variation scores lower than in LOF, where any sparse
   neighbourhood raises the score.
 - **IF's weakness here is subsampling.** With many rare, heterogeneous anomaly types, a ψ = 256 sample usually
@@ -584,7 +589,7 @@ Same deterministic rule suite, same 60,862 test rows (5 % injection, seed 1):
 4. **Add one ML detector trained on trusted history** for contextual and collective anomalies:
    - the **autoencoder** when precision and a manageable review queue matter (best ML F1 0.50 and PR-AUC 0.61; the
      best partner for rules; linear scoring cost);
-   - **LOF** when catching contextual and collective anomalies matters most (recall 0.63 / 0.37 vs 0.59 / 0.11) and
+   - **LOF** when catching contextual and collective anomalies matters most (recall 0.62 / 0.36 vs 0.59 / 0.11) and
      the data size allows a neighbour search;
    - Isolation Forest only with a large ψ and training data that contain anomalies.
    Train on data that is as clean as possible: contaminated training costs both the autoencoder and LOF most of their
@@ -666,7 +671,7 @@ is the practical configuration.
 - **Isolation Forest:** weakest with literature defaults (ROC-AUC 0.62). It improves with a large subsample and
   contaminated or transductive training (ROC-AUC 0.84), but stays behind on contextual anomalies (0.03). It has the
   fewest drift false alarms but low sensitivity.
-- **LOF:** best on contextual (0.63) and collective (0.37) outliers and best ROC-AUC (0.89) when trained on clean
+- **LOF:** best on contextual (0.62) and collective (0.36) outliers and best ROC-AUC (0.89) when trained on clean
   history. It is the most sensitive to contaminated training data (PR-AUC 0.59 → 0.36) and the most expensive.
 - **Autoencoder:** best precision-recall balance of the ML methods (F1 0.50, PR-AUC 0.61 at 5 %) and close to LOF on
   contextual outliers (0.59), but weak on collective ones (0.11). Contaminated training costs it little in aggregate
@@ -717,17 +722,17 @@ category text truncated to 12 characters, a stale but valid customer state. They
 
 | | rules_det | rules_ext | LOF (clean, structural) | LOF (clean, raw) | Autoencoder (clean, structural) | IF (transductive) |
 |---|---:|---:|---:|---:|---:|---:|
-| F1, all anomalies | **0.642** | 0.640 | 0.370 | 0.291 | 0.454 | 0.376 |
-| Recall, held-out types | 0.287 | 0.310 | **0.465** | 0.393 | 0.400 | 0.204 |
-| unit_shift | 0.005 | 0.020 | **0.969** | 0.976 | 0.824 | 0.177 |
-| swapped_values | 0.008 | 0.115 | **0.743** | 0.782 | 0.732 | 0.278 |
-| truncated_text | **1.000** | 1.000 | 0.593 | 0.190 | 0.554 | 0.677 |
-| timezone_shift | **0.690** | 0.693 | 0.123 | 0.172 | 0.074 | 0.040 |
-| upstream_imputation | 0.008 | 0.018 | 0.202 | 0.104 | 0.103 | 0.025 |
-| stale_reference | 0.012 | 0.018 | 0.146 | 0.128 | 0.101 | 0.025 |
+| F1, all anomalies | **0.642** | 0.640 | 0.379 | 0.300 | 0.454 | 0.376 |
+| Recall, held-out types | 0.287 | 0.310 | **0.459** | 0.388 | 0.400 | 0.204 |
+| unit_shift | 0.005 | 0.020 | **0.965** | 0.975 | 0.824 | 0.177 |
+| swapped_values | 0.008 | 0.115 | **0.734** | 0.775 | 0.732 | 0.278 |
+| truncated_text | **1.000** | 1.000 | 0.589 | 0.190 | 0.554 | 0.677 |
+| timezone_shift | **0.690** | 0.693 | 0.118 | 0.164 | 0.074 | 0.040 |
+| upstream_imputation | 0.008 | 0.018 | 0.192 | 0.096 | 0.103 | 0.025 |
+| stale_reference | 0.012 | 0.018 | 0.138 | 0.121 | 0.101 | 0.025 |
 
 - This is the first test in the project where the rules were **not** written for the anomalies. The rules still win
-  overall F1 (they keep the main anomalies), but on the held-out types ML catches more (0.47 vs 0.29).
+  overall F1 (they keep the main anomalies), but on the held-out types ML catches more (0.46 vs 0.29).
 - **ML wins where a value is implausible in combination** (a 0.4 g product with 30 cm sides; a freight larger than
   the price) and nothing violates a written condition. This is the strongest evidence in the thesis for Section 3.3's
   claim that ML finds unanticipated errors.
@@ -745,13 +750,13 @@ same reason. Those runs are archived in `results/review/buggy_raw_v1/` and not u
 | Tuned, 5 % | PR-AUC structural → raw | F1 structural → raw |
 |---|---:|---:|
 | Autoencoder (clean) | 0.612 → 0.480 | 0.498 → 0.364 |
-| LOF (clean) | 0.595 → 0.482 | 0.405 → 0.307 |
+| LOF (clean) | 0.595 → 0.482 | 0.414 → 0.316 |
 | Isolation Forest (transductive) | 0.264 → 0.135 | 0.394 → 0.253 |
 
 - With raw features, ML recall on duplicates, payment mismatches, malformed ids, FD violations and
   delivered-before-purchase falls from 52-100 % to **5-16 %**: those detections came from features that encode the
   rule.
-- **Contextual outliers survive partly:** LOF 0.63 → 0.41, autoencoder 0.59 → 0.31. About a third (LOF) to half
+- **Contextual outliers survive partly:** LOF 0.62 → 0.39, autoencoder 0.59 → 0.31. About a third (LOF) to half
   (autoencoder) of ML's contextual advantage was the hand-made `drv_price_vs_category` feature; the rest is learned
   from the joint distribution of price, category frequency and product dimensions.
 - Missing values (null flags) and point outliers are detected equally well with either set.
@@ -778,13 +783,13 @@ same reason. Those runs are archived in `results/review/buggy_raw_v1/` and not u
 - **`hist`** closes the retry-duplicate gap (0.953 → 1.000): a retry whose original was loaded in December 2017 is
   only visible against loaded history, not inside the test window.
 - **`burst`** is the one rule extension that clearly pays off: a rolling median over 15 consecutive orders of one
-  seller state catches 0.40 of collective outliers (LOF 0.37) and raises F1 to 0.747. Collective anomalies *can* be
+  seller state catches 0.40 of collective outliers (LOF 0.36) and raises F1 to 0.747. Collective anomalies *can* be
   written as an ordinary window-function rule once someone anticipates them.
 - **`ctx`** catches only 0.20 of contextual outliers at its F1-optimal threshold (99.9th percentile of the category's
-  2017 log price), vs LOF 0.63 / autoencoder 0.59. Lower thresholds catch more but flag clean 2018 rows because prices
+  2017 log price), vs LOF 0.62 / autoencoder 0.59. Lower thresholds catch more but flag clean 2018 rows because prices
   shifted between years (seed-0 grid in `tuning_rules_grid.csv`). **ML's contextual-outlier advantage survives a
   rule written for it.**
-- Rekeyed duplicates stay undetectable for every method (max 0.07 for rules, 0.09 for ML).
+- Rekeyed duplicates stay undetectable for every method (max 0.07 for rules, 0.08 for ML).
 
 ### 10.4 Subtle collective outliers and real anomalies (D14, D15; tables r4, r5, r5b)
 **Subtle bursts** (freight x1.2-1.5 instead of x1.8-2.6, each value unremarkable alone):
@@ -793,7 +798,7 @@ same reason. Those runs are archived in `results/review/buggy_raw_v1/` and not u
 |---|---:|---:|
 | rules_det + modified z (global, raw scale) | 0.715 | 0.347 |
 | rules_det + burst | 0.401 | 0.004 |
-| LOF (clean, structural) | 0.368 | 0.190 |
+| LOF (clean, structural) | 0.357 | 0.177 |
 | Autoencoder (clean, structural) | 0.109 | 0.076 |
 | Isolation Forest | 0.04 | 0.03 |
 
@@ -806,7 +811,7 @@ high for subtle ones. This needs group-level detection (Track B-style) with its 
 | | Precision | Recall | PR-AUC |
 |---|---:|---:|---:|
 | rules_det | 0.704 | 1.000 (by construction) | – |
-| LOF, clean 2017 history, structural | 0.122 | 0.840 | 0.828 |
+| LOF, clean 2017 history, structural | 0.128 | 0.839 | 0.828 |
 | Autoencoder, clean 2017 history, structural | 0.204 | 0.829 | 0.815 |
 | Autoencoder / LOF, **uncleaned** 2017 history | 0.06 / 0.04 | 0.17 / 0.19 | 0.08 / 0.10 |
 | Isolation Forest (transductive) | 0.223 | 0.673 | 0.215 |
@@ -824,7 +829,7 @@ high for subtle ones. This needs group-level detection (Track B-style) with its 
 `tune.py --holdout` fits on Jan-Sep 2017 and validates on injected Oct-Dec 2017. It selects the same key settings
 (IF ψ = 8192, autoencoder 16/32 for clean training, LOF k = 100 for contaminated training). Where it differs, PR-AUC
 moves by at most 0.015 in 11 of the 12 (configuration, rate) cells; the exception is the transductive autoencoder at
-10 %, which *improves* (0.475 → 0.523, ROC-AUC 0.787 → 0.815). LOF (clean) gets k = 20, the default (F1 0.405 → 0.356,
+10 %, which *improves* (0.475 → 0.523, ROC-AUC 0.787 → 0.815). LOF (clean) gets k = 20, the default (F1 0.414 → 0.380,
 PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in any way that changes a conclusion.**
 
 ### 10.6 Scale and the warehouse (D16; table r7, figure r7)
@@ -869,6 +874,12 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
     N(0, 1e-3) noise. BigQuery standardised that noise to unit variance, so any test row where such a flag fired
     scored ~30,000 SD out. That model found the flag-type errors and no contextual outliers at all (0.00). This is
     reported only as a methodological pitfall.
+  - **Why no Isolation Forest or LOF in BigQuery:** BigQuery ML has no built-in Isolation Forest or LOF (its
+    anomaly detection covers autoencoder, k-means, PCA and time-series models). Both can be imported as ONNX models
+    and scored with ML.PREDICT; a local check converts them with skl2onnx at opset 17 (16 MB and 21 MB, limit
+    450 MB) with scores equal to scikit-learn's (max difference 3e-7 and 6e-6). Training stays outside the
+    warehouse either way, and the import needs a Cloud Storage bucket, so it was not run. The assignment does not
+    require it (`docs/COVERAGE.md`).
   - **Interpretation:** rules move into the warehouse unchanged and lossless. ML can run there too, but it is not a
     drop-in move. Built-in preprocessing changes what the model sees, and the features that make the local models
     strong (never-seen flags) need re-engineering first. For this thesis, the extract-and-score design (ML at rest,
@@ -877,7 +888,7 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
 ### 10.7 What changes in the conclusions
 1. **Rules first** stands, and is stronger: the rules' precision partly reflects the circular clean reference, but
    on held-out errors and real anomalies the rules still have the best F1 and precision.
-2. **"ML finds what nobody anticipated"** is now supported directly (unit shifts, swapped columns: 0.74-0.97 vs
+2. **"ML finds what nobody anticipated"** is now supported directly (unit shifts, swapped columns: 0.73-0.97 vs
    ≈0.01), but must be stated with its limits: part of the main-grid ML result came from domain features (10.2), and
    "valid but wrong" values defeat both approaches.
 3. **Contextual outliers remain ML's clearest win** after a per-category rule is added; **collective outliers do
@@ -888,6 +899,24 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
 6. **Distributed claim, final:** the rule suite is portable and exact at warehouse scale (6.1 M rows in 1.3 s in
    BigQuery, identical counts). ML runs best extracted and scored at rest; BigQuery ML works but is weaker on the
    same inputs (PR-AUC 0.22 vs 0.31) and cannot take the never-seen-flag features as they are.
+
+### 10.8 Correction: LOF threshold reference (D17, 2026-10-12)
+The calculations audit (`docs/COVERAGE.md` section 5) found that the 95th-percentile threshold for LOF was computed
+from `score_samples` on the training rows. With `novelty=True` each training row is then its own nearest
+neighbour (distance 0), so training LOF values are biased low and the threshold too low. The reference is now the
+in-sample `negative_outlier_factor_` of the fit (`dq.models.training_scores`), used in Track A, Track B, the
+hybrid, the review experiments and `dqmon`. Every LOF threshold-dependent result was rerun; IF, the autoencoder
+and the rules are unchanged (checked against a snapshot).
+
+- ROC-AUC and PR-AUC are threshold-free and unchanged; the transductive regime used in-sample LOF already.
+- LOF precision rises slightly, recall falls slightly: tuned clean at 5 % F1 0.405 → 0.414 (P 0.275 → 0.285,
+  R 0.767 → 0.762); default clean 0.356 → 0.380. Contextual / collective recall 0.63 / 0.37 → 0.62 / 0.36;
+  held-out recall 0.465 → 0.459.
+- Track B, rolling reference: LOF false alarms 0.50 → 0.41 and attributable detections up to 12 % (from ≤ 6 %).
+- The hybrid partner is still the autoencoder at q0.99 (seed-0 F1 0.695 vs 0.652 for the best LOF setting).
+- No ranking or conclusion changes.
+- The F1 columns of `results/tables/tuning_grid.csv` for LOF predate the fix; selection used PR-AUC, so the chosen
+  parameters are unaffected.
 
 ---
 
