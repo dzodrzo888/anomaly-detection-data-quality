@@ -621,7 +621,8 @@ is the practical configuration.
   method equally.
 - **Truly collective anomalies are not solved:** with freight inflated by only x1.2-1.5 per row, no record-level
   method exceeds 0.35 recall, and the best (global modified z-score) pays for it with very low precision (10.4).
-- **In-warehouse ML is prepared but not run:** the BigQuery ML bundle (10.6) still needs the manual console run.
+- **In-warehouse ML was tested on one seed and one rate only** (10.6), with the 26 features that BigQuery ML's
+  automatic standardisation can take; the result is indicative, not a full comparison.
 
 ### 8.4 Threats to validity
 - **Internal validity:**
@@ -693,7 +694,8 @@ is the practical configuration.
 - Validation on real labeled incidents from production pipelines (10.4 uses the dataset's own natural anomalies,
   whose labels come from the same conditions the rules check).
 - Group-level detectors for truly collective anomalies (subtle bursts, 10.4).
-- The BigQuery ML console run and the 6 M-row BigQuery rule run (bundle prepared, 10.6); a multi-terabyte run.
+- In-warehouse ML with feature preprocessing done in SQL (`TRANSFORM`) so BigQuery ML sees the same scaling as
+  the local models, over all seeds and rates; a multi-terabyte run.
 - Source-level injection that propagates through the ETL (D3's realistic variant).
 - Other deep models (e.g. variational autoencoders, deep SVDD).
 
@@ -840,13 +842,37 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
 - LOF's neighbour search grows super-linearly (fit x140 for x10 data); Isolation Forest and the autoencoder stay
   near-linear and score 600k rows in under 6 s. At warehouse scale LOF needs subsampling or approximate neighbours;
   this is the operational reason to prefer the autoencoder as the ML tier.
-- **BigQuery (manual console run, not executed in this review):** `scripts/bigquery_ml_bundle.py export` prepares one
-  console session that (1) trains a BigQuery ML autoencoder with the tuned shape and a k-means detector on the same
-  58-feature matrix and flags test rows with `ML.DETECT_ANOMALIES` at contamination 0.05 (= D8), and (2) replicates
-  the test table 10x and 100x inside BigQuery and runs the generated rule SQL on 0.6 M and 6.1 M rows. `compare`
-  then reports BigQuery ML vs the local autoencoder (metrics, Spearman correlation of scores, flag agreement) and
-  checks that BigQuery's scaled counts equal DuckDB's. Until that run is done, the distributed claim rests on the
-  2026-10-04 rule-equivalence run (7.5) and the local scale test.
+- **BigQuery run (2026-10-12, `notebooks/02_bigquery_ml.ipynb`, Python client, table r8):**
+  - **Rules at scale in the warehouse.** BigQuery builds 10x and 100x copies of the test table itself and runs the
+    generated rule SQL on them. It flags exactly **23,690 of 608,620** and **236,900 of 6,086,200** rows, identical
+    to DuckDB. The 6.1 M-row query takes **1.3 s** (2.46 GB scanned, 126 slot-seconds). The rule checks are portable
+    and correct at warehouse scale.
+  - **ML inside the warehouse.** A BigQuery ML autoencoder (32-16-32, 40 iterations) and a k-means detector (8
+    clusters) were trained on clean 2017 features. `ML.DETECT_ANOMALIES` at contamination 0.05 (= D8) then flagged
+    the 2018 test rows. BigQuery ML standardises every column itself, so both engines use the **26 features that
+    vary in training**; the 32 flags that never fire in 2017 cannot be passed through that standardisation.
+
+    | 5 %, seed 1, same 26 features | Precision | Recall | F1 | ROC-AUC | PR-AUC |
+    |---|---:|---:|---:|---:|---:|
+    | Local autoencoder (PyTorch) | 0.262 | 0.345 | 0.298 | 0.729 | 0.313 |
+    | BigQuery ML autoencoder | 0.201 | 0.270 | 0.231 | 0.658 | 0.218 |
+    | BigQuery ML k-means | 0.192 | 0.288 | 0.231 | 0.669 | 0.208 |
+    | *Local autoencoder, all 58 features (main grid)* | 0.384 | 0.714 | 0.499 | 0.884 | 0.602 |
+
+  - The two autoencoders agree on 92 % of flags, but the scores correlate only moderately (Spearman 0.37).
+    BigQuery's autoencoder is clearly weaker on contextual outliers (0.11 vs 0.59). The likely cause is its own
+    mean/std standardisation of every column, which differs from the robust scaling the features were designed
+    for; this was not tested separately.
+  - Training cost 17 min wall time and 25.8 GB processed; scoring 60k rows took 1.5 s. The whole session processed
+    28.6 GB (first attempt about 31 GB), each about 3 % of the free 1 TiB of queries per month; the 60-day default table expiry suggests the project runs in the BigQuery sandbox.
+  - **First attempt, archived** (`results/bigquery_ml/attempt1_variance_floor/`): the constant columns got
+    N(0, 1e-3) noise. BigQuery standardised that noise to unit variance, so any test row where such a flag fired
+    scored ~30,000 SD out. That model found the flag-type errors and no contextual outliers at all (0.00). This is
+    reported only as a methodological pitfall.
+  - **Interpretation:** rules move into the warehouse unchanged and lossless. ML can run there too, but it is not a
+    drop-in move. Built-in preprocessing changes what the model sees, and the features that make the local models
+    strong (never-seen flags) need re-engineering first. For this thesis, the extract-and-score design (ML at rest,
+    outside the warehouse) is the better-supported option.
 
 ### 10.7 What changes in the conclusions
 1. **Rules first** stands, and is stronger: the rules' precision partly reflects the circular clean reference, but
@@ -859,6 +885,9 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
 4. **Train ML on rule-clean history** is the most important operational recommendation (10.4: recall 0.83 vs 0.17 on
    real anomalies).
 5. **Prefer the autoencoder over LOF as the ML tier** also for cost at scale (10.6).
+6. **Distributed claim, final:** the rule suite is portable and exact at warehouse scale (6.1 M rows in 1.3 s in
+   BigQuery, identical counts). ML runs best extracted and scored at rest; BigQuery ML works but is weaker on the
+   same inputs (PR-AUC 0.22 vs 0.31) and cannot take the never-seen-flag features as they are.
 
 ---
 
@@ -881,8 +910,10 @@ python scripts/run_review.py all              # rules, raw, heldout, subtle, nat
 python scripts/run_review.py holdout
 python scripts/scale_test.py
 python scripts/make_review_report.py
-python scripts/bigquery_ml_bundle.py export   # then the console steps in exports/bigquery_ml_bundle/README.md
+python scripts/bigquery_ml_bundle.py export   # or run notebooks/02_bigquery_ml.ipynb, which does all four steps
+python scripts/bigquery_ml_bundle.py run      # needs GOOGLE_APPLICATION_CREDENTIALS = the thesis credential
 python scripts/bigquery_ml_bundle.py compare
+python scripts/bigquery_ml_bundle.py cleanup
 ```
 - Total compute is about 4 hours on a laptop (8 cores), dominated by LOF.
 - All configuration is in `configs/`.

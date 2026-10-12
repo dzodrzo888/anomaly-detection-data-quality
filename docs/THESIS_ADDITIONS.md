@@ -2,7 +2,7 @@
 
 For the author. The thesis PDF itself was not changed. This file lists what the text should gain, chapter by chapter,
 with draft paragraphs you can adapt. Numbers come from `docs/THESIS_WRITEUP.md` section 10 and `results/tables/r*.md`.
-Everything marked **[BQ]** depends on the BigQuery console run that is still open (`exports/bigquery_ml_bundle/README.md`).
+The BigQuery run was completed on 2026-10-12 (`notebooks/02_bigquery_ml.ipynb`, table r8); its numbers are filled in below.
 
 ---
 
@@ -28,8 +28,8 @@ some on injected errors. Narrow the gap to what is actually new here.
 2. A per-type comparison of GX rules, statistical rules, Isolation Forest, LOF and an autoencoder (3 rates, 5 seeds).
 3. Fairness stress tests: held-out error types, a domain-free feature set, a stronger rule baseline, tuning without the
    test period.
-4. Evidence that the rule suite is portable across engines and scales as SQL, while ML needs extraction **[BQ:
-   and runs in-warehouse with BigQuery ML]**.
+4. Evidence that the rule suite is portable across engines and exact at warehouse scale (6.1 M rows in BigQuery),
+   while ML is better extracted and scored at rest: BigQuery ML runs, but is weaker on the same inputs.
 5. A tiered monitoring design (rules = errors, ML = warnings) packaged as `dqmon`.
 
 ---
@@ -89,11 +89,11 @@ Chapter 4 promises more distribution than the experiments use. Either keep the c
 > (DuckDB) and in a serverless warehouse (BigQuery); both flag identical rows. (3) Scaling is measured: the rules as
 > SQL check 6.1 million rows in 2.7 s on one machine and their results scale exactly with the data. The ML detectors,
 > by contrast, need the data extracted into a feature matrix, and LOF's cost grows super-linearly (215 s to fit
-> 500,000 rows). **[BQ: An autoencoder trained inside BigQuery ML on the same features reaches PR-AUC X vs Y locally
-> (Spearman ρ = Z between the scores), and the warehouse runs the rule suite on 6.1 million rows in T s.]** The
-> experiments do not test multi-terabyte scale or streaming validation.
-
-If the BigQuery run is not done before submission, keep the bracketed sentence out and list it under future work.
+> 500,000 rows). In BigQuery the rule suite flags exactly the same rows on a 6.1-million-row copy of the test data in
+> 1.3 s. An autoencoder trained inside BigQuery ML reaches PR-AUC 0.22, against 0.31 for the same architecture
+> trained locally on the same 26 features (92 % flag agreement, Spearman ρ = 0.37). Moving ML into the warehouse is
+> possible but not lossless, because the built-in standardisation changes what the model sees. The experiments do
+> not test multi-terabyte scale or streaming validation.
 
 ---
 
@@ -125,7 +125,7 @@ If the BigQuery run is not done before submission, keep the bracketed sentence o
 | 7.x Stronger rule baseline | log-scale stats, history key, per-category band, windowed burst rule | r1, r1b |
 | 7.x Collective anomalies revisited | strong vs subtle bursts | r4 |
 | 7.x Real anomalies | clean vs uncleaned training history | r5, r5b |
-| 7.5 extension | scale test; **[BQ]** BigQuery ML and 6.1 M-row rule run | r7, figure r7 |
+| 7.5 extension | scale test; BigQuery ML and the 6.1 M-row rule run in BigQuery | r7, r8, figure r7 |
 | 5.7 or appendix | tuning without the test period | r6 |
 
 Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.
@@ -150,7 +150,7 @@ Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.
 - **8.3 limitations**, add:
   - truly collective anomalies are not solved;
   - real anomalies are labelled by the same conditions the rules check;
-  - **[BQ]** if not run, in-warehouse ML is prepared but not evaluated.
+  - in-warehouse ML was tested on one seed and rate, with the 26 features BigQuery ML can take.
 - **8.4 threats to validity**, add the three biases and how each was tested (see THESIS_WRITEUP 8.4):
   - circular clean reference → held-out types and real anomalies;
   - feature engineering → raw feature set;
@@ -171,7 +171,8 @@ Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.
 5. Distributed claim, final wording:
    - rules are portable and scale as SQL;
    - ML requires extraction, and its cost depends on the method;
-   - **[BQ: ML also runs inside the warehouse with comparable quality]**.
+   - ML also runs inside the warehouse (BigQuery ML), but with lower quality on the same inputs (PR-AUC 0.22 vs
+     0.31), so the extract-and-score design is preferred.
 
 ---
 

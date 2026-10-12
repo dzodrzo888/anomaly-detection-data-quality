@@ -17,7 +17,7 @@ Last updated: 2026-10-09
 | 8 | Experiments | done (Track A: 3 rates x 5 seeds; Track B: 9 scenarios x 2 references x 5 seeds) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
 | 9 | BigQuery layer | done (manual console run, 2026-10-04): GX = DuckDB = BigQuery row for row | `src/dq/rules/sql_rules.py`, `scripts/bigquery_bundle.py`, `results/bigquery/` | Architecture + Results |
 | 10 | Writing | not started | | Ch. 5-9 |
-| 12 | Review extensions | done except the BigQuery console run: held-out types, raw features, stronger rules, subtle bursts, natural anomalies, holdout tuning, scale test; BigQuery ML + 100x bundle prepared | `scripts/run_review.py`, `tune_rules.py`, `tune.py --holdout`, `scale_test.py`, `bigquery_ml_bundle.py`, `results/review/`, tables r1-r7 | Results 7.x / Discussion / Threats (writeup section 10) |
+| 12 | Review extensions | done: held-out types, raw features, stronger rules, subtle bursts, natural anomalies, holdout tuning, scale test, BigQuery ML + 100x rule run (2026-10-12) | `scripts/run_review.py`, `tune_rules.py`, `tune.py --holdout`, `scale_test.py`, `bigquery_ml_bundle.py`, `notebooks/02_bigquery_ml.ipynb`, `results/review/`, `results/bigquery_ml/`, tables r1-r8 | Results 7.x / Discussion / Threats (writeup section 10) |
 | 11 | Optional tool | done: `dqmon` CLI (fit / scan / rules / demo), 3 tests | `src/dq/monitor.py`, `src/dq/cli.py`, `scripts/eval_hybrid.py` | Discussion (practical implications) |
 
 ## How the code maps to the theory chapters
@@ -131,12 +131,16 @@ Last updated: 2026-10-09
 23. **Tuning on a 2017 holdout** changes no conclusion (PR-AUC within 0.015 in 11 of 12 cells).
 24. **Scale:** DuckDB SQL rules check 6.1 M rows in 2.7 s with exactly k x the flagged rows; LOF fit grows x140 for
     x10 data (215 s at 500k rows); IF and the autoencoder stay near-linear.
+25. **BigQuery at scale and BigQuery ML:** BigQuery runs the rule SQL on 6.1 M rows in 1.3 s with exactly the same
+    counts as DuckDB. A BigQuery ML autoencoder on the same 26 features is weaker than the local one (PR-AUC 0.22 vs
+    0.31, contextual recall 0.11 vs 0.59, 92 % flag agreement); k-means is similar (0.21). BigQuery ML's automatic
+    standardisation cannot take the never-seen-flag features, which are what make the local models strong.
 
 ## Open items / decisions for the author
 
 - [x] Autoencoders are in the assignment (D1, confirmed by the author).
 - [x] BigQuery console run done; no credentials were stored on the Mac and the work account was not used.
-- [ ] **BigQuery console run of `exports/bigquery_ml_bundle/`** (BigQuery ML autoencoder + k-means, rules on
-      0.6 M / 6.1 M rows), then `python scripts/bigquery_ml_bundle.py compare`. Needs the thesis Google account in the
-      browser; no credentials on this Mac (the work gcloud login must not be used).
+- [x] BigQuery ML and the 0.6 M / 6.1 M-row rule run (2026-10-12, `notebooks/02_bigquery_ml.ipynb`), with a
+      thesis-only credential in `~/.config/gcloud-thesis/` (never the work gcloud login). Created tables and models
+      were deleted afterwards; the five rule-run tables remain (they expire 2026-12-03).
 - [ ] Check the Olist licence (CC BY-NC-SA 4.0 on Kaggle) before any public demo of a tool (Phase 11).

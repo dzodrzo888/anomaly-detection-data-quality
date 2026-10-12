@@ -218,8 +218,36 @@ def r8_heldout_figure():
     plt.close(fig)
 
 
+def r8_bigquery_ml():
+    d = RESULTS_DIR / "bigquery_ml"
+    m = pd.read_csv(d / "metrics.csv")
+    cols = ["engine", "model", "n_features", "precision", "recall", "f1", "flag_rate", "roc_auc", "pr_auc",
+            "spearman_vs_local", "flag_agreement_vs_local"]
+    t = m[cols].round(3)
+    r = pd.read_csv(d / "recall_by_type.csv")
+    r["method"] = r["engine"] + ": " + r["model"]
+    rt = r[r["subtype"] != "ALL"].pivot_table(index=["anomaly_type", "subtype"], columns="method",
+                                              values="recall").round(3).reset_index()
+    sc = pd.read_csv(d / "scale_bigquery.csv")
+    job = yaml.safe_load((ROOT_BUNDLE / "results" / "job_info.yaml").read_text()) if ROOT_BUNDLE.exists() else {}
+    jt = pd.DataFrame([{"job": k, "seconds": v.get("duration_s", v.get("seconds")),
+                        "GB processed": round((v.get("bytes_processed") or 0) / 1e9, 3), "slot_ms": v.get("slot_ms")}
+                       for k, v in job.items()])
+    body = (t.to_markdown(index=False) + "\n\nRecall per subtype:\n\n" + rt.to_markdown(index=False)
+            + "\n\nRule SQL on replicated data inside BigQuery:\n\n" + sc.to_markdown(index=False)
+            + ("\n\nBigQuery jobs (uncached):\n\n" + jt.to_markdown(index=False) if len(jt) else ""))
+    save(body, "r8_bigquery_ml", "Review: BigQuery ML vs the local autoencoder (5 %, seed 1) and the rules at 10x / 100x in BigQuery",
+         "Both engines use the 26 features that vary in clean training (BigQuery ML standardises every column; "
+         "constant columns cannot be passed). The all-feature local model is the main-grid configuration, for context. "
+         "First attempt with a variance floor on constant columns: results/bigquery_ml/attempt1_variance_floor/.")
+
+
+ROOT_BUNDLE = RESULTS_DIR.parent / "exports" / "bigquery_ml_bundle"
+
+
 if __name__ == "__main__":
-    for f in (r1_rules, r2_raw, r3_heldout, r4_subtle, r5_natural, r6_holdout, r7_scale, r8_heldout_figure):
+    for f in (r1_rules, r2_raw, r3_heldout, r4_subtle, r5_natural, r6_holdout, r7_scale, r8_heldout_figure,
+              r8_bigquery_ml):
         try:
             f()
         except FileNotFoundError as e:

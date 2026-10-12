@@ -33,7 +33,7 @@ Project `{project}`, dataset `{dataset}`, location `{location}`. Use your person
 ## 1. Create the dataset
 BigQuery Studio -> Explorer -> `{project}` -> three dots -> **Create dataset**
 - Dataset ID: `{dataset}`
-- Location type: Multi-region, **{location}**
+- Location: **{location}** (the 2026-10-04 run used europe-west3)
 
 ## 2. Upload the 5 tables
 For each file in `data/` (three dots on `{dataset}` -> **Create table**):

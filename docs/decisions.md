@@ -87,5 +87,10 @@ the subtle version is closer to Chandola's definition (only the group is anomalo
 - `scripts/scale_test.py`: the rule SQL on 1x-100x replicated data in DuckDB (counts checked to scale exactly),
   GX at small factors, and ML fit/score times vs training size.
 - `scripts/bigquery_ml_bundle.py`: an autoencoder and k-means detector in BigQuery ML on the same feature matrix,
-  with ML.DETECT_ANOMALIES at contamination 0.05 (= D8). Prepared as a manual console run like Phase 9;
-  **not executed in this review** (no BigQuery credentials on the machine).
+  with ML.DETECT_ANOMALIES at contamination 0.05 (= D8), plus the rule SQL on 10x / 100x copies built inside
+  BigQuery. **Run on 2026-10-12** with the Python client from `notebooks/02_bigquery_ml.ipynb`, using a thesis-only
+  credential. Both engines use the 26 features that vary in training: BigQuery ML standardises every column itself,
+  and a first attempt that gave constant columns a tiny-noise variance floor turned them into pure noise (archived
+  in `results/bigquery_ml/attempt1_variance_floor/`). The autoencoder trains for 40 iterations without early
+  stopping (its default stopping halted at 11). The dataset lives in `europe-west3`, not the EU multi-region
+  (`configs/bigquery.yaml` corrected).
