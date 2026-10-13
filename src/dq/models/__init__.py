@@ -14,3 +14,14 @@ MODELS = {
 
 def make_model(name: str, seed: int, **params):
     return MODELS[name](seed=seed, **params)
+
+
+def training_scores(model, X):
+    """Scores of the training rows, for setting the threshold (Decision D8).
+
+    For LOF in novelty mode, score(X_train) is biased: every training row is its own nearest neighbour, which
+    makes training rows look denser than new rows (scikit-learn warns about this). LOF therefore returns the
+    proper in-sample LOF values it computed during fit; the other detectors simply score X.
+    """
+    scores = getattr(model, "train_scores_", None)
+    return scores if scores is not None else model.score(X)

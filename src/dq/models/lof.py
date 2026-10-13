@@ -20,6 +20,8 @@ class LOFDetector:
             idx = np.random.default_rng(self.seed).choice(len(X), self.max_train, replace=False)
             X = X[idx]
         self.model.fit(X)
+        # in-sample LOF of the training rows (each row excluded from its own neighbourhood); see training_scores
+        self.train_scores_ = -self.model.negative_outlier_factor_
         return self
 
     def score(self, X: np.ndarray) -> np.ndarray:

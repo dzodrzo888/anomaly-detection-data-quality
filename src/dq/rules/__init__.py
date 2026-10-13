@@ -9,6 +9,7 @@ Review extensions (fixed before the runs, no selection on results):
     rules_det+hist                        + key uniqueness against already-loaded batches
     rules_det+ctx                         + per-category price bound (contextual)
     rules_det+burst                       + windowed freight residual (collective)
+    rules_det+fresh                       + purchase-to-load lag within the clean range (timeliness, D18)
     rules_ext                             det + hist + ctx + burst
     rules_ext+logmodz                     rules_ext + log-scale modified z-score
 `rules_det` itself is unchanged, so the GX = DuckDB = BigQuery equivalence result still holds for it.

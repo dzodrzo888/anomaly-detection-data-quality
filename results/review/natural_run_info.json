@@ -61,7 +61,7 @@
     "ctx_method": "quantile",
     "ctx_param": 0.999
   },
-  "seconds": 604.477706375008,
+  "seconds": 198.405855583027,
   "n_test": 61415,
   "n_anomalous": 1019
 }

@@ -14,9 +14,9 @@
 | iforest     | tuned     | clean        | 0.660 ± 0.006 | 0.106 ± 0.005 | 0.162 ± 0.005 |
 | iforest     | tuned     | contaminated | 0.831 ± 0.007 | 0.265 ± 0.017 | 0.351 ± 0.022 |
 | iforest     | tuned     | transductive | 0.838 ± 0.003 | 0.264 ± 0.012 | 0.394 ± 0.017 |
-| lof         | default   | clean        | 0.891 ± 0.006 | 0.592 ± 0.012 | 0.356 ± 0.008 |
-| lof         | default   | contaminated | 0.561 ± 0.011 | 0.153 ± 0.023 | 0.159 ± 0.008 |
+| lof         | default   | clean        | 0.891 ± 0.006 | 0.592 ± 0.012 | 0.380 ± 0.008 |
+| lof         | default   | contaminated | 0.561 ± 0.011 | 0.153 ± 0.023 | 0.164 ± 0.009 |
 | lof         | default   | transductive | 0.550 ± 0.008 | 0.142 ± 0.004 | 0.185 ± 0.006 |
-| lof         | tuned     | clean        | 0.894 ± 0.005 | 0.595 ± 0.012 | 0.405 ± 0.009 |
-| lof         | tuned     | contaminated | 0.692 ± 0.018 | 0.360 ± 0.025 | 0.320 ± 0.016 |
+| lof         | tuned     | clean        | 0.894 ± 0.005 | 0.595 ± 0.012 | 0.414 ± 0.009 |
+| lof         | tuned     | contaminated | 0.692 ± 0.018 | 0.360 ± 0.025 | 0.324 ± 0.017 |
 | lof         | tuned     | transductive | 0.649 ± 0.012 | 0.303 ± 0.009 | 0.305 ± 0.012 |

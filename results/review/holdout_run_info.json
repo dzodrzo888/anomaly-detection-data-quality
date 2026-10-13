@@ -61,7 +61,7 @@
     "ctx_method": "quantile",
     "ctx_param": 0.999
   },
-  "seconds": 697.8651534999954,
+  "seconds": 143.46177266701125,
   "tuned_holdout": {
     "autoencoder": {
       "clean": {

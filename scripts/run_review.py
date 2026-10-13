@@ -7,6 +7,7 @@
     python scripts/run_review.py natural     # the real anomalies removed from Olist (docs/natural_issues.md)
     python scripts/run_review.py holdout     # ML with hyperparameters tuned on 2017 only (tune.py --holdout)
     python scripts/run_review.py all
+    python scripts/run_review.py raw --models lof   # rerun only these models, merge into the existing files
 
 Writes results/review/<experiment>_metrics.csv and <experiment>_recall.csv. The original results in
 results/track_a/ are not touched; `rules_det` is unchanged and reproduces them exactly.
@@ -31,6 +32,7 @@ Q = CFG["threshold_quantile"]
 SEEDS = CFG["seeds"]
 # Representative configuration per model = best regime by PR-AUC in the main results (table a1).
 REPS = [("autoencoder", "clean"), ("lof", "clean"), ("iforest", "transductive"), ("iforest", "contaminated")]
+ONLY: list[str] | None = None   # --models: rerun only these ML models (rules skipped) and merge
 
 
 class Recorder:
@@ -45,8 +47,13 @@ class Recorder:
 
     def save(self):
         OUT.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(self.metrics).to_csv(OUT / f"{self.name}_metrics.csv", index=False)
-        pd.concat(self.recall, ignore_index=True).to_csv(OUT / f"{self.name}_recall.csv", index=False)
+        new = {"metrics": pd.DataFrame(self.metrics), "recall": pd.concat(self.recall, ignore_index=True)}
+        for kind, df in new.items():
+            path = OUT / f"{self.name}_{kind}.csv"
+            if ONLY and path.exists():   # keep every row of the models that were not rerun
+                old = pd.read_csv(path)
+                df = pd.concat([old[~old["method"].isin(ONLY)], df], ignore_index=True)
+            df.to_csv(path, index=False)
 
 
 def fitted_rules(clean: pd.DataFrame, sources: dict) -> RuleBaseline:
@@ -54,6 +61,8 @@ def fitted_rules(clean: pd.DataFrame, sources: dict) -> RuleBaseline:
 
 
 def run_rules(rec: Recorder, rules: RuleBaseline, split: Split, labels: pd.DataFrame, key: dict) -> None:
+    if ONLY:
+        return
     t0 = time.perf_counter()
     preds, _, _ = rules.predict(split.test, history=split.train_dirty)
     secs = time.perf_counter() - t0
@@ -65,6 +74,8 @@ def run_rules(rec: Recorder, rules: RuleBaseline, split: Split, labels: pd.DataF
 def run_ml(rec: Recorder, split: Split, labels: pd.DataFrame, key: dict, seed: int,
            configs: list[tuple[str, str]], feature_sets: list[str], variants=("tuned",)) -> None:
     for name, regime in configs:
+        if ONLY and name not in ONLY:
+            continue
         for variant in variants:
             params = TUNED[name][regime] if variant == "tuned" else CFG["models"][name]["default"]
             for fset in feature_sets:
@@ -198,6 +209,8 @@ EXPERIMENTS = {"rules": exp_rules, "raw": exp_raw, "heldout": exp_heldout, "subt
 
 
 def main(args):
+    global ONLY
+    ONLY = args.models
     clean = load_clean()
     sources = load_source_reference()
     names = [n for n in EXPERIMENTS if n != "holdout"] if "all" in args.experiments else args.experiments
@@ -212,4 +225,5 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("experiments", nargs="+", choices=list(EXPERIMENTS) + ["all"])
+    p.add_argument("--models", nargs="*", help="rerun only these ML models and merge into the existing results")
     main(p.parse_args())

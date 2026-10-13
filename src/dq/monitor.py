@@ -22,11 +22,12 @@ import pandas as pd
 
 from dq.config import ID_COLS, SEED, TS_COLS
 from dq.features import FeatureBuilder
-from dq.models import make_model
+from dq.models import make_model, training_scores
 from dq.rules import FAMILIES, RuleBaseline
 from dq.rules.gx_suite import build_rules
 
-DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical"}
+DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical",
+                   "T": "timeliness"}
 
 
 class Monitor:
@@ -42,7 +43,7 @@ class Monitor:
         self.features = FeatureBuilder(structural=self.structural).fit(reference)
         X = self.features.transform(reference)
         self.model = make_model(self.model_name, self.seed, **self.params).fit(X)
-        self.threshold = float(np.quantile(self.model.score(X), self.quantile))
+        self.threshold = float(np.quantile(training_scores(self.model, X), self.quantile))
         self.n_reference = len(reference)
         return self
 

@@ -57,7 +57,7 @@ some on injected errors. Narrow the gap to what is actually new here.
   as alternatives, and note that Deequ also offers anomaly detection on time series of data-quality metrics. That is
   the batch-level idea of Track B.
 - **3.1.4 limitations:** you can now point forward to evidence: a rule written for contextual outliers catches only
-  20 % of them at its best threshold (prices drift), while a windowed rule handles collective bursts (40 %, as LOF).
+  20 % of them at its best threshold (prices drift), while a windowed rule handles collective bursts (40 %, LOF 36 %).
 - **3.2:** add the point that feature engineering is where domain knowledge enters an "unsupervised" detector. The
   thesis measures it with a domain-free feature set.
 - **3.3 comparison:** replace the last paragraph (the gap) with the narrowed version from section 1 and a short
@@ -95,6 +95,16 @@ Chapter 4 promises more distribution than the experiments use. Either keep the c
 > possible but not lossless, because the built-in standardisation changes what the model sees. The experiments do
 > not test multi-terabyte scale or streaming validation.
 
+**Draft (4.4, on load vs at rest, with results from write-up 10.9):**
+> The same suite was split by where each rule can run. A rule can run on load in a source service when all the
+> columns it reads belong to that service; otherwise it needs the integrated data. 77 of the 84 rules are local.
+> Validated batch by batch on load, they catch 54 % of the injected anomalies, which is 83 % of what the full
+> central suite catches, before the data reach the central store. The remainder (orphan keys, the product-category
+> dependency, payment mismatches) is visible only after integration, because each such error is a relation between
+> two services' records. Batch-local uniqueness misses duplicates re-sent in a later batch (0.7 %); a check against
+> the service's own loaded history, or a freshness rule on the purchase-to-load lag, catches all of them. Rules
+> therefore belong at both points: local rules on load, cross-service rules and the ML tier at rest.
+
 ---
 
 ## 5. Methodology: four additions
@@ -120,12 +130,13 @@ Chapter 4 promises more distribution than the experiments use. Either keep the c
 
 | Add as | Content | Table / figure |
 |---|---|---|
-| 7.x Held-out anomaly types | rules 0.29 vs LOF 0.47 recall on unanticipated errors; per-type pattern | r3, r3b, figure r8 |
+| 7.x Held-out anomaly types | rules 0.29 vs LOF 0.46 recall on unanticipated errors; per-type pattern | r3, r3b, figure r8 |
 | 7.x Feature ablation | structural → base → raw; what survives without domain features | r2, r2b, r2c |
 | 7.x Stronger rule baseline | log-scale stats, history key, per-category band, windowed burst rule | r1, r1b |
 | 7.x Collective anomalies revisited | strong vs subtle bursts | r4 |
 | 7.x Real anomalies | clean vs uncleaned training history | r5, r5b |
 | 7.5 extension | scale test; BigQuery ML and the 6.1 M-row rule run in BigQuery | r7, r8, figure r7 |
+| 7.5 or 8.2 | on-load (per source service) vs central validation; freshness rule | r9 |
 | 5.7 or appendix | tuning without the test period | r6 |
 
 Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.
@@ -161,7 +172,7 @@ Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.
 ## 9. Conclusion: what changes
 
 1. Rules first still holds. Stress tests confirm it, but the rules' precision is partly a construction effect.
-2. "ML finds what nobody anticipated" is now directly supported (unit shifts 0.97, swapped values 0.74 vs about 0.01),
+2. "ML finds what nobody anticipated" is now directly supported (unit shifts 0.97, swapped values 0.73 vs about 0.01),
    with two limits:
    - part of the main-grid ML result came from domain features;
    - "valid but wrong" values defeat both approaches.

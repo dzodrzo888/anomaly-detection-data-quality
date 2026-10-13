@@ -173,7 +173,8 @@ class BatchMLDetector:
         self.mu_, self.sd_ = ref_stats.mean(), ref_stats.std().replace(0, 1).fillna(1)
         X = self._x(ref_stats)
         self.model.fit(X)
-        self.threshold_ = float(np.quantile(self.model.score(X), self.q))
+        from dq.models import training_scores
+        self.threshold_ = float(np.quantile(training_scores(self.model, X), self.q))
         return self
 
     def _x(self, s: pd.DataFrame) -> np.ndarray:
