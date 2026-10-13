@@ -138,6 +138,10 @@ Last updated: 2026-10-09
 26. **LOF threshold fix (D17):** the LOF threshold now uses in-sample training LOF instead of novelty scores of the
     training rows (self-neighbour bias). LOF F1 rises 0.004-0.024 (tuned clean 5 %: 0.405 -> 0.414), AUCs unchanged,
     rolling Track B false alarms 0.50 -> 0.41. No ranking or conclusion changes; all LOF numbers in the docs updated.
+27. **On load vs central (D18):** 77 of 84 rules can run on load in the service that owns the columns. 54 % of the
+    injected anomalies can be caught there (83 % of what the rules catch), 11 % only centrally (orphan keys, FD,
+    payment mismatch). Per-batch uniqueness misses retry duplicates (0.7 %); history or the new freshness rule
+    (purchase-to-load lag, timeliness) catches all of them. F1 on load 0.64 vs central 0.72.
 
 ## Open items / decisions for the author
 

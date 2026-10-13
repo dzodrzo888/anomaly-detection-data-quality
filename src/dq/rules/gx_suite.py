@@ -2,7 +2,7 @@
 
 GX is wrapped in this one module so the rest of the code does not depend on its API.
 Each expectation is tagged with the data-quality dimension it checks (Section 3.1.1):
-completeness (C), validity (V), uniqueness (U), consistency (K) and statistical (S).
+completeness (C), validity (V), uniqueness (U), consistency (K), statistical (S) and timeliness (T).
 
 Validation uses result_format COMPLETE with `_row_id` as the index column, which turns the
 validation result into a record-level 0/1 prediction per expectation.
@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from dq.config import ID_COLS, TS_COLS, TS_FORMAT  # noqa: E402
-from dq.rules.profile import freight_residual, statistical_bounds, windowed_residual  # noqa: E402
+from dq.rules.profile import freight_residual, load_lag_hours, statistical_bounds, windowed_residual  # noqa: E402
 
 logging.getLogger("great_expectations").setLevel(logging.ERROR)
 
@@ -43,7 +43,8 @@ def prepare_validation_frame(df: pd.DataFrame, profile: dict, history: pd.DataFr
 
     This mirrors how a warehouse check would be written as a view over the landing table.
     Review extensions: `_price_ctx_excess` (contextual rule), `_freight_burst` (collective rule) and
-    `_key_in_history` (uniqueness against batches that were already loaded, `history`).
+    `_key_in_history` (uniqueness against batches that were already loaded, `history`), `_load_lag_hours`
+    (freshness rule).
     """
     v = df.copy()
     for c in TS_COLS:
@@ -62,6 +63,7 @@ def prepare_validation_frame(df: pd.DataFrame, profile: dict, history: pd.DataFr
     if "burst" in profile:
         b = profile["burst"]
         v["_freight_burst"] = windowed_residual(v, freight_residual(v, b["expected_freight"]), b["window"])
+    v["_load_lag_hours"] = load_lag_hours(v)
     keys = v["order_id"].astype(str) + "|" + v["order_item_id"].astype(str)
     if history is not None and len(history):
         hist = set(history["order_id"].astype(str) + "|" + history["order_item_id"].astype(str))
@@ -71,7 +73,7 @@ def prepare_validation_frame(df: pd.DataFrame, profile: dict, history: pd.DataFr
     return v
 
 
-EXTRA_RULES = ("hist", "ctx", "burst")
+EXTRA_RULES = ("hist", "ctx", "burst", "fresh")
 
 
 def build_extra_rules(profile: dict) -> list[Rule]:
@@ -79,7 +81,8 @@ def build_extra_rules(profile: dict) -> list[Rule]:
 
     hist:  a key may not repeat a key that was already loaded in an earlier batch (Uniqueness);
     ctx:   price inside its category's log-price band, learned on clean training data (contextual outliers);
-    burst: rolling median of the freight residual over consecutive orders (collective outliers).
+    burst: rolling median of the freight residual over consecutive orders (collective outliers);
+    fresh: hours from purchase to load inside the range seen in clean training (Timeliness, Section 3.1.1).
     """
     return [
         Rule("hist:order_id+order_item_id", "U",
@@ -88,6 +91,9 @@ def build_extra_rules(profile: dict) -> list[Rule]:
              E.ExpectColumnValuesToBeBetween(column="_price_ctx_excess", min_value=0, max_value=0)),
         Rule("burst:freight_by_seller_state", "S",
              E.ExpectColumnValuesToBeBetween(column="_freight_burst", max_value=profile["burst"]["threshold"])),
+        Rule("fresh:load_lag", "T",
+             E.ExpectColumnValuesToBeBetween(column="_load_lag_hours", min_value=profile["freshness"]["min_lag_hours"],
+                                             max_value=profile["freshness"]["max_lag_hours"])),
     ]
 
 

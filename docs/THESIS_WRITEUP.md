@@ -899,6 +899,9 @@ PR-AUC 0.595 → 0.592). **The original tuning did not leak the test period in a
 6. **Distributed claim, final:** the rule suite is portable and exact at warehouse scale (6.1 M rows in 1.3 s in
    BigQuery, identical counts). ML runs best extracted and scored at rest; BigQuery ML works but is weaker on the
    same inputs (PR-AUC 0.22 vs 0.31) and cannot take the never-seen-flag features as they are.
+7. **On load vs at rest (10.9):** most rule-detectable errors (83 %) can be stopped on load in the service that
+   owns the data; cross-service errors (orphan keys, dependencies, payment mismatches) only centrally. The
+   architecture of 4.4 therefore needs both placements, with the ML tier at rest.
 
 ### 10.8 Correction: LOF threshold reference (D17, 2026-10-12)
 The calculations audit (`docs/COVERAGE.md` section 5) found that the 95th-percentile threshold for LOF was computed
@@ -917,6 +920,52 @@ and the rules are unchanged (checked against a snapshot).
 - No ranking or conclusion changes.
 - The F1 columns of `results/tables/tuning_grid.csv` for LOF predate the fix; selection used PR-AUC, so the chosen
   parameters are unaffected.
+
+
+### 10.9 Validation on load in the source services vs centrally (D18; table r9)
+Section 4.4 contrasts checks run while data are loaded with checks run on the integrated data at rest. The rule
+suite was split by placement (`dq.placement`): a rule runs on load in a source service when every column it reads
+belongs to that service and it needs no other service's master data; otherwise it can run only centrally. Of the
+84 rules, 77 can run on load (orders 43, catalog 20, payments 12, customers 2) and 7 only centrally (three foreign
+keys, product → category, payment = items + freight, and the per-category and burst rules). On load, each weekly
+batch is validated on its own, with everything loaded before it as history. A new **timeliness rule** (`fresh`)
+checks the hours from purchase to load against the clean 2017 range (2-170 h, rounded outward to whole hours;
+Section 3.1.1 names freshness as the rule-based timeliness check).
+
+| 5 %, 5 seeds | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| On load, per batch | 0.786 | 0.499 | 0.610 |
+| On load + `fresh` (no history needed) | 0.798 | 0.536 | 0.641 |
+| On load + key vs own loaded history (`hist`) | 0.798 | 0.536 | 0.641 |
+| Central, rules_det (main baseline) | 0.826 | 0.642 | 0.722 |
+| Central, rules_det + hist + fresh | 0.826 | 0.644 | 0.724 |
+
+Where each injected anomaly can first be caught (5 seeds pooled): **54 %** on load at its source service (orders
+40 %, catalog 10 %, payments 2 %, customers 2 %), **11 %** only after integration, 36 % by no rule. So about
+**83 % of what the rules catch can be stopped before it enters the central store**.
+
+- **Only visible after integration:** orphan foreign keys, product → category violations and payment mismatches
+  (on load ≤ 2 %, centrally 100 %). Each is a relation between two services' records, which is exactly the
+  integration error class of Section 2.3 (no global view at the source).
+- **Caught at the source:** format, status, range and timestamp-order violations, missing values and in-batch
+  duplicates, all at 100 % in the service that owns the column.
+- **Retry duplicates show the cost of batch-local checks:** a per-batch uniqueness check finds 0.7 % of them,
+  because the copy arrives in a later batch. Either a key check against the service's own loaded history or the
+  stateless freshness rule finds 100 %. The central scan finds 95.3 %; it misses retries whose original was loaded
+  in December 2017, before the scanned period. The freshness rule fully overlaps with the history check here,
+  because a retry is by definition a late load; on the held-out timezone shifts it adds 1.2 points (0.690 → 0.702).
+- **Precision is lower on load** (0.79 vs 0.83) because the false positives come from a local rule (the stale
+  seller-state set in the catalog service) and stay, while the cross-service detections are lost.
+- **Held-out types** (same run on `injection_heldout`) show the same split: truncated text is caught in the catalog
+  service and 70 % of timezone shifts in the orders service; the rest are found by no rule at either placement.
+- **Cost:** in GX on pandas, validating 36 weekly batches one by one took 372 s against 13 s for one central run,
+  almost entirely GX's fixed setup per validation call (the rows are the same). This is a property of this
+  validator, not of on-load checking; the SQL rules (7.5) have no such per-call overhead. The `fresh` rule exists
+  in the GX suite only, not yet in the generated SQL.
+- **Simplification:** a service's view is the projection of the central row onto the columns it owns. A real catalog
+  error would affect every order item of that product; here it affects one row, as everywhere in Track A.
+- **Implication for 8.2:** run the service-local rules on load, where they stop most errors before integration;
+  keep the cross-service rules (keys, dependencies, reconciliations) and the ML tier at rest on the integrated data.
 
 ---
 
@@ -938,6 +987,7 @@ python scripts/tune.py --holdout              # ML tuning without the test perio
 python scripts/run_review.py all              # rules, raw, heldout, subtle, natural (~2.5 h, keep the Mac awake)
 python scripts/run_review.py holdout
 python scripts/scale_test.py
+python scripts/run_placement.py              # on-load vs central validation (~2 h)
 python scripts/make_review_report.py
 python scripts/bigquery_ml_bundle.py export   # or run notebooks/02_bigquery_ml.ipynb, which does all four steps
 python scripts/bigquery_ml_bundle.py run      # needs GOOGLE_APPLICATION_CREDENTIALS = the thesis credential
