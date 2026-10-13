@@ -95,6 +95,16 @@ Chapter 4 promises more distribution than the experiments use. Either keep the c
 > possible but not lossless, because the built-in standardisation changes what the model sees. The experiments do
 > not test multi-terabyte scale or streaming validation.
 
+**Draft (4.4, on load vs at rest, with results from write-up 10.9):**
+> The same suite was split by where each rule can run. A rule can run on load in a source service when all the
+> columns it reads belong to that service; otherwise it needs the integrated data. 77 of the 84 rules are local.
+> Validated batch by batch on load, they catch 54 % of the injected anomalies, which is 83 % of what the full
+> central suite catches, before the data reach the central store. The remainder (orphan keys, the product-category
+> dependency, payment mismatches) is visible only after integration, because each such error is a relation between
+> two services' records. Batch-local uniqueness misses duplicates re-sent in a later batch (0.7 %); a check against
+> the service's own loaded history, or a freshness rule on the purchase-to-load lag, catches all of them. Rules
+> therefore belong at both points: local rules on load, cross-service rules and the ML tier at rest.
+
 ---
 
 ## 5. Methodology: four additions
@@ -126,6 +136,7 @@ Chapter 4 promises more distribution than the experiments use. Either keep the c
 | 7.x Collective anomalies revisited | strong vs subtle bursts | r4 |
 | 7.x Real anomalies | clean vs uncleaned training history | r5, r5b |
 | 7.5 extension | scale test; BigQuery ML and the 6.1 M-row rule run in BigQuery | r7, r8, figure r7 |
+| 7.5 or 8.2 | on-load (per source service) vs central validation; freshness rule | r9 |
 | 5.7 or appendix | tuning without the test period | r6 |
 
 Key sentences for each are in `THESIS_WRITEUP.md` 10.1-10.6.

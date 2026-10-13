@@ -31,7 +31,7 @@ at rest, which is the design used. BigQuery ML has no Isolation Forest or LOF. B
 
 | Section | Status | Implemented as / evidence | Gap |
 |---|---|---|---|
-| 2.1 Dimensions: accuracy, completeness, consistency, timeliness, uniqueness, validity | covered | every injector and rule tagged with a dimension; drift (Track B) for timeliness as the thesis maps it in 2.2.5 | No **freshness / latency** rule (age of the newest record, late-arriving loads), although 3.1.1 names it as the rule-based way to check timeliness. Optional: a lag rule `_source_loaded_at - purchase_ts` would also catch the late retry duplicates. |
+| 2.1 Dimensions: accuracy, completeness, consistency, timeliness, uniqueness, validity | covered | every injector and rule tagged with a dimension; drift (Track B) for timeliness as the thesis maps it in 2.2.5; freshness rule `fresh:load_lag` (purchase-to-load lag, D18) catches every late retry duplicate on load | - |
 | 2.2.1 Missing values: MCAR, MAR, MNAR | covered | `inject/missing.py` (mcar, mar by category, mnar by price) + disguised placeholders | - |
 | 2.2.2 Duplicates, near duplicates, integration without global id | covered | exact, near, retry (later batch), rekeyed (new key, same content) | - |
 | 2.2.3 Integrity constraints: intra- and inter-relational, key / inclusion / functional dependency, conditional constraint ("if X then not null") | covered | `inject/schema.py` (8 subtypes); rules: unique key, FK lookups, FD product→category, `not_null_if_delivered` | - |
@@ -45,7 +45,7 @@ at rest, which is the design used. BigQuery ML has no Isolation Forest or LOF. B
 | Section | Status | Evidence | Gap |
 |---|---|---|---|
 | 3.1 Rules are interpretable, each alert maps to a violated rule | covered | rule hit matrix (a7), `dqmon` reports violated rules + dimension | - |
-| 3.1.1 Completeness, validity, uniqueness, consistency checks; placeholders not caught unless specified | covered | GX suite; placeholder recall 0.91 (only those that also break a range / set rule) | freshness rule (see 2.1) |
+| 3.1.1 Completeness, validity, uniqueness, consistency checks; placeholders not caught unless specified | covered | GX suite; placeholder recall 0.91 (only those that also break a range / set rule); freshness rule (D18) | - |
 | 3.1.2 z-score (masking, Leys), modified z (MAD, 3.5), IQR (skew → false alarms) | covered | all three + log-scale versions (r1); the skew and masking effects are measured (F3) | - |
 | 3.1.3 Great Expectations, expectation suites, row-level results, several backends | partly | GX 1.x on pandas with row-level results; the same rules as generated SQL on DuckDB and BigQuery | GX's own SQL backend (running the suite *through* GX on DuckDB/BigQuery) is not used; the thesis claims the capability, the build shows equivalent SQL instead. Mention it in the text. |
 | 3.1.4 Only anticipated problems, contextual/collective hard, stale thresholds, maintenance burden | covered | held-out types (r3), stale value sets → all rule false positives (F2), per-category and windowed rules (r1) | maintenance burden argued qualitatively |
@@ -62,7 +62,7 @@ at rest, which is the design used. BigQuery ML has no Isolation Forest or LOF. B
 | 4.1 Several independent services, central integration, batch vs stream | covered | 4 source schemas → ETL → central table, weekly batches | streaming out of scope (stated) |
 | 4.2 DuckDB as embedded columnar engine | covered | the whole local pipeline, 2.3 M rows/s rule checks | - |
 | 4.3 BigQuery: serverless, storage/compute separation, same query at any size | covered | identical rule SQL and results from 60k to 6.1 M rows, job stats (r8) | storage/compute separation itself is not measured (not needed) |
-| 4.4 On-load vs at-rest validation; rules can run per record, ML needs a representative sample | partly | rules run per weekly batch (on-load capable), ML and drift checks at rest; BigQuery ML shows ML is not a drop-in move into the warehouse | no separate on-load ingestion step is simulated; the argument is made from where each check *can* run |
+| 4.4 On-load vs at-rest validation; rules can run per record, ML needs a representative sample | covered | on-load validation per source service and weekly batch vs central at rest (D18, table r9): 83 % of rule-detectable anomalies can be stopped on load, cross-service errors only centrally; ML and drift checks at rest | on-load is a projection of the central rows onto each service's columns, not a separate ingestion of corrupted source files |
 
 ---
 
@@ -91,5 +91,5 @@ alignment, report aggregation (mean ± sd over seeds), and 15 numbers quoted in 
 | Extension | Effort | Notes |
 |---|---|---|
 | IF and LOF scored **inside** BigQuery via ONNX import | ~1-2 h | Verified locally: both convert with skl2onnx at opset 17 (BigQuery uses ONNX Runtime 1.12), 16 MB (IF) and 21 MB (LOF, it carries the training set) against a 450 MB limit, and the ONNX scores equal scikit-learn's (max difference 3e-7 and 6e-6). BigQuery imports ONNX only from Cloud Storage: a bucket in the project is needed (the project has none yet). |
-| Freshness / late-arrival rule (timeliness, 3.1.1) | ~30 min | `_source_loaded_at - purchase_ts` lag; would also catch late retry duplicates |
+| ~~Freshness / late-arrival rule~~ | done | D18 |
 | GX run through its SQL datasource on DuckDB / BigQuery (3.1.3) | ~1 h | shows the "same suite on several backends" claim with GX itself |

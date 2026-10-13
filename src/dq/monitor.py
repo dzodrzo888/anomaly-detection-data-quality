@@ -26,7 +26,8 @@ from dq.models import make_model, training_scores
 from dq.rules import FAMILIES, RuleBaseline
 from dq.rules.gx_suite import build_rules
 
-DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical"}
+DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical",
+                   "T": "timeliness"}
 
 
 class Monitor:

@@ -103,3 +103,15 @@ the subtle version is closer to Chandola's definition (only the group is anomalo
 - Rerun only what depends on it: `run_track_a.py --models lof --merge`, Track B, the hybrid, and
   `run_review.py raw heldout subtle natural holdout --models lof` (merges, replacing only the LOF rows).
   Threshold-free metrics and every other method are unchanged; the effect is in write-up 10.8.
+
+## D18. On-load validation in the source services and a freshness rule (2026-10-13)
+- Placement rule (`dq.placement`): a check runs on load in a source service when every column it reads is owned by
+  that service and it needs no other service's master data; otherwise only centrally. Column ownership follows
+  the ETL (`sql/duckdb/etl_fact_order_items.sql`). A service's view is the projection of the central row onto its
+  columns, so the existing injections and labels are reused unchanged.
+- `scripts/run_placement.py` validates the 2018 test period batch by batch (history = everything loaded before)
+  and compares with the central run, at 5 % for seeds 1-5 on the base and held-out injections.
+- Timeliness rule `fresh:load_lag`: hours from purchase to load inside the clean 2017 range, rounded outward to
+  whole hours (2-170 h). The exact empirical maximum flagged 5 clean 2018 rows by seconds; an SLA is stated in
+  hours. It is an extension family (`rules_det+fresh`), so `rules_det` and the engine-equivalence result are
+  unchanged. Not yet in the generated SQL.
