@@ -12,9 +12,9 @@
 | iforest [tuned, contaminated, structural]     | 0.232 ± 0.021 | 0.515 ± 0.049 | 0.320 ± 0.029 | 0.868 ± 0.003 | 0.185 ± 0.013 |
 | iforest [tuned, transductive, raw]            | 0.221 ± 0.003 | 0.665 ± 0.010 | 0.331 ± 0.005 | 0.809 ± 0.002 | 0.252 ± 0.027 |
 | iforest [tuned, transductive, structural]     | 0.223 ± 0.005 | 0.673 ± 0.014 | 0.335 ± 0.007 | 0.875 ± 0.003 | 0.215 ± 0.021 |
-| lof [tuned, clean, raw]                       | 0.111 ± 0.000 | 0.713 ± 0.000 | 0.192 ± 0.000 | 0.835 ± 0.000 | 0.702 ± 0.000 |
-| lof [tuned, clean, structural]                | 0.122 ± 0.000 | 0.840 ± 0.000 | 0.212 ± 0.000 | 0.919 ± 0.000 | 0.828 ± 0.000 |
-| lof [tuned, contaminated, raw]                | 0.030 ± 0.000 | 0.158 ± 0.000 | 0.050 ± 0.000 | 0.469 ± 0.000 | 0.057 ± 0.000 |
-| lof [tuned, contaminated, structural]         | 0.035 ± 0.000 | 0.188 ± 0.000 | 0.060 ± 0.000 | 0.459 ± 0.000 | 0.095 ± 0.000 |
+| lof [tuned, clean, raw]                       | 0.118 ± 0.000 | 0.711 ± 0.000 | 0.202 ± 0.000 | 0.835 ± 0.000 | 0.702 ± 0.000 |
+| lof [tuned, clean, structural]                | 0.128 ± 0.000 | 0.839 ± 0.000 | 0.222 ± 0.000 | 0.919 ± 0.000 | 0.828 ± 0.000 |
+| lof [tuned, contaminated, raw]                | 0.029 ± 0.000 | 0.152 ± 0.000 | 0.049 ± 0.000 | 0.469 ± 0.000 | 0.057 ± 0.000 |
+| lof [tuned, contaminated, structural]         | 0.036 ± 0.000 | 0.186 ± 0.000 | 0.061 ± 0.000 | 0.459 ± 0.000 | 0.095 ± 0.000 |
 
 Circularity caveat: the clean reference was defined by these same conditions and the rules check them, so rule recall here is high by construction. The ML rows are the informative part. 'contaminated' = trained on the uncleaned 2017 history.

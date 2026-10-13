@@ -1,0 +1,95 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "job_info": {
+    "upload_ml_train_features": {
+      "seconds": 12.8,
+      "rows": 49755
+    },
+    "upload_ml_test_features": {
+      "seconds": 7.09,
+      "rows": 60862
+    },
+    "01_create_autoencoder": {
+      "duration_s": 1443.146,
+      "bytes_processed": 28448500551,
+      "bytes_billed": 28449964032,
+      "slot_ms": 16174506,
+      "statement": "CREATE_MODEL"
+    },
+    "02_create_kmeans": {
+      "duration_s": 42.693,
+      "bytes_processed": 23086320,
+      "bytes_billed": 24117248,
+      "slot_ms": 246664,
+      "statement": "CREATE_MODEL"
+    },
+    "03_detect_autoencoder": {
+      "duration_s": 2.935,
+      "bytes_processed": 30294854,
+      "bytes_billed": 30408704,
+      "slot_ms": 3578,
+      "statement": "SELECT",
+      "result_rows": 60862
+    },
+    "04_detect_kmeans": {
+      "duration_s": 0.977,
+      "bytes_processed": 28732752,
+      "bytes_billed": 29360128,
+      "slot_ms": 14016,
+      "statement": "SELECT",
+      "result_rows": 60862
+    },
+    "05_training_info": {
+      "duration_s": 0.162,
+      "bytes_processed": 0,
+      "bytes_billed": 0,
+      "slot_ms": 2,
+      "statement": "SELECT",
+      "result_rows": 11
+    },
+    "06_create_scaled_10": {
+      "duration_s": 5.864,
+      "bytes_processed": 25771959,
+      "bytes_billed": 26214400,
+      "slot_ms": 17063,
+      "statement": "CREATE_TABLE_AS_SELECT"
+    },
+    "07_create_scaled_100": {
+      "duration_s": 17.718,
+      "bytes_processed": 25771959,
+      "bytes_billed": 26214400,
+      "slot_ms": 134508,
+      "statement": "CREATE_TABLE_AS_SELECT"
+    },
+    "08_rules_scaled_10": {
+      "duration_s": 2.401,
+      "bytes_processed": 251737305,
+      "bytes_billed": 252706816,
+      "slot_ms": 10861,
+      "statement": "SELECT",
+      "result_rows": 1
+    },
+    "09_rules_scaled_100": {
+      "duration_s": 1.517,
+      "bytes_processed": 2461670385,
+      "bytes_billed": 2462056448,
+      "slot_ms": 146238,
+      "statement": "SELECT",
+      "result_rows": 1
+    }
+  },
+  "n_test": 60862
+}

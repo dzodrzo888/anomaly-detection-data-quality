@@ -55,6 +55,13 @@ def windowed_residual(df: pd.DataFrame, residual: pd.Series, window: int) -> pd.
     return out.reindex(df.index)
 
 
+def load_lag_hours(df: pd.DataFrame) -> pd.Series:
+    """Hours between the purchase and the load of the batch that delivered the row (NaN if unparseable)."""
+    loaded = pd.to_datetime(df["_source_loaded_at"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
+    bought = pd.to_datetime(df["purchase_ts"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
+    return (loaded - bought).dt.total_seconds() / 3600
+
+
 def learn_rule_profile(train_clean: pd.DataFrame, sources: dict[str, set] | None = None,
                        extra: dict | None = None) -> dict:
     extra = {**EXTRA_DEFAULTS, **(extra or {})}
@@ -93,6 +100,7 @@ def learn_rule_profile(train_clean: pd.DataFrame, sources: dict[str, set] | None
                 "seller_state": lf.groupby(train_clean["seller_state"]).median().to_dict(),
                 "global": float(lf.median())}
     w = windowed_residual(train_clean, freight_residual(train_clean, expected), extra["burst_window"]).dropna()
+    lag = load_lag_hours(train_clean).dropna()
 
     return {
         "extra_params": extra,
@@ -100,6 +108,8 @@ def learn_rule_profile(train_clean: pd.DataFrame, sources: dict[str, set] | None
         "log_stats": log_stats,
         "burst": {"expected_freight": expected, "window": extra["burst_window"],
                   "threshold": float(w.quantile(extra["burst_quantile"]))},
+        # timeliness: hours from purchase to load, rounded outward to whole hours (an SLA is stated in hours)
+        "freshness": {"min_lag_hours": float(np.floor(lag.min())), "max_lag_hours": float(np.ceil(lag.max()))},
         "required_columns": required,
         "nullable_columns": nullable,
         "allowed_values": {c: sorted(train_clean[c].dropna().unique().tolist()) for c in CAT_COLS},

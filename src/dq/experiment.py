@@ -11,7 +11,7 @@ import pandas as pd
 from dq.config import INTERIM_DIR, TRAIN_END, load_yaml
 from dq.features import FeatureBuilder
 from dq.inject import inject
-from dq.models import make_model
+from dq.models import make_model, training_scores
 
 
 @dataclass
@@ -74,7 +74,7 @@ def run_model(name: str, params: dict, split: Split, regime: str, structural: bo
     else:
         model.fit(X_fit)
         score = model.score(X_test)
-        fit_scores = score if regime == "transductive" else model.score(X_fit)
+        fit_scores = score if regime == "transductive" else training_scores(model, X_fit)
     threshold = float(np.quantile(fit_scores, q))
     elapsed = time.perf_counter() - t0
     _, peak = tracemalloc.get_traced_memory()

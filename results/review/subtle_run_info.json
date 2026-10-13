@@ -61,7 +61,7 @@
     "ctx_method": "quantile",
     "ctx_param": 0.999
   },
-  "seconds": 571.8472333329846,
+  "seconds": 99.07380437501706,
   "injection": {
     "total_rate": 0.05,
     "mix": {

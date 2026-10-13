@@ -18,7 +18,7 @@ from dq.etl import load_clean
 from dq.evaluate import record_metrics, recall_by_type
 from dq.experiment import get_dataset, make_split
 from dq.features import FeatureBuilder
-from dq.models import make_model
+from dq.models import make_model, training_scores
 from dq.rules import RuleBaseline
 
 CANDIDATES = ["lof", "autoencoder"]
@@ -36,7 +36,7 @@ def evaluate(clean, rules, tuned, cfg, rate, seed):
     for name in CANDIDATES:
         m = make_model(name, seed, **tuned[name]["clean"]).fit(X_train)
         # thresholds come from the scores on the clean training data, as in the main experiments
-        train_scores, test_scores = m.score(X_train), m.score(X_test)
+        train_scores, test_scores = training_scores(m, X_train), m.score(X_test)
         for q in QUANTILES:
             ml = (test_scores > np.quantile(train_scores, q)).astype(int)
             for combo, pred in [("ml_only", ml), ("hybrid", np.maximum(ml, rule_pred))]:

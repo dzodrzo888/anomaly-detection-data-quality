@@ -1,0 +1,182 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "args": {
+    "rate": 0.05,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "configs": [
+      "injection_base.yaml",
+      "injection_heldout.yaml"
+    ]
+  },
+  "timing": {
+    "injection_base.yaml:1": {
+      "central_validation_seconds": 13.051341957994737,
+      "onload_validation_seconds": 382.15900404093554,
+      "n_batches": 37,
+      "total_seconds": 688.377919999999
+    },
+    "injection_base.yaml:2": {
+      "central_validation_seconds": 12.97822599997744,
+      "onload_validation_seconds": 368.9248880860396,
+      "n_batches": 36,
+      "total_seconds": 661.3917417080374
+    },
+    "injection_base.yaml:3": {
+      "central_validation_seconds": 12.999684749986045,
+      "onload_validation_seconds": 378.7878199982224,
+      "n_batches": 37,
+      "total_seconds": 680.1935616249684
+    },
+    "injection_base.yaml:4": {
+      "central_validation_seconds": 12.609604375029448,
+      "onload_validation_seconds": 369.9649859961355,
+      "n_batches": 36,
+      "total_seconds": 662.1126932500047
+    },
+    "injection_base.yaml:5": {
+      "central_validation_seconds": 12.973635000002105,
+      "onload_validation_seconds": 375.44584133080207,
+      "n_batches": 37,
+      "total_seconds": 672.9897477919585
+    },
+    "injection_heldout.yaml:1": {
+      "central_validation_seconds": 12.652309582976159,
+      "onload_validation_seconds": 365.86686241888674,
+      "n_batches": 36,
+      "total_seconds": 654.9792421250022
+    },
+    "injection_heldout.yaml:2": {
+      "central_validation_seconds": 12.674601000035182,
+      "onload_validation_seconds": 376.42345758521697,
+      "n_batches": 37,
+      "total_seconds": 673.2822219170048
+    },
+    "injection_heldout.yaml:3": {
+      "central_validation_seconds": 12.724518667033408,
+      "onload_validation_seconds": 365.8699419560726,
+      "n_batches": 36,
+      "total_seconds": 654.9096413750085
+    },
+    "injection_heldout.yaml:4": {
+      "central_validation_seconds": 12.67104812496109,
+      "onload_validation_seconds": 366.5932917940663,
+      "n_batches": 36,
+      "total_seconds": 655.4208895830088
+    },
+    "injection_heldout.yaml:5": {
+      "central_validation_seconds": 12.816122166987043,
+      "onload_validation_seconds": 365.25452375388704,
+      "n_batches": 36,
+      "total_seconds": 654.3228604159667
+    }
+  },
+  "rule_placement": {
+    "not_null:order_id": "src_orders",
+    "not_null:customer_id": "src_orders",
+    "not_null:product_id": "src_orders",
+    "not_null:seller_id": "src_orders",
+    "not_null:order_item_id": "src_orders",
+    "not_null:purchase_ts": "src_orders",
+    "not_null:approved_ts": "src_orders",
+    "not_null:estimated_delivery_ts": "src_orders",
+    "not_null:price": "src_orders",
+    "not_null:freight_value": "src_orders",
+    "not_null:order_payment_value": "src_payments",
+    "not_null:payment_installments": "src_payments",
+    "not_null:product_weight_g": "src_catalog",
+    "not_null:product_length_cm": "src_catalog",
+    "not_null:product_height_cm": "src_catalog",
+    "not_null:product_width_cm": "src_catalog",
+    "not_null:product_photos_qty": "src_catalog",
+    "not_null:order_status": "src_orders",
+    "not_null:payment_type": "src_payments",
+    "not_null:product_category": "src_catalog",
+    "not_null:customer_state": "src_customers",
+    "not_null:seller_state": "src_catalog",
+    "not_null_if_delivered:delivered_customer_ts": "src_orders",
+    "regex_id:order_id": "src_orders",
+    "regex_id:customer_id": "src_orders",
+    "regex_id:product_id": "src_orders",
+    "regex_id:seller_id": "src_orders",
+    "regex_ts:purchase_ts": "src_orders",
+    "regex_ts:approved_ts": "src_orders",
+    "regex_ts:delivered_carrier_ts": "src_orders",
+    "regex_ts:delivered_customer_ts": "src_orders",
+    "regex_ts:estimated_delivery_ts": "src_orders",
+    "in_set:order_status": "src_orders",
+    "in_set:payment_type": "src_payments",
+    "in_set:product_category": "src_catalog",
+    "in_set:customer_state": "src_customers",
+    "in_set:seller_state": "src_catalog",
+    "range:price": "src_orders",
+    "range:order_payment_value": "src_payments",
+    "range:product_weight_g": "src_catalog",
+    "range:product_length_cm": "src_catalog",
+    "range:product_height_cm": "src_catalog",
+    "range:product_width_cm": "src_catalog",
+    "range:freight_value": "src_orders",
+    "range:product_photos_qty": "src_catalog",
+    "range:payment_installments": "src_payments",
+    "unique:order_id+order_item_id": "src_orders",
+    "fk:customer_id": "central",
+    "fk:product_id": "central",
+    "fk:seller_id": "central",
+    "fd:product_id->product_category": "central",
+    "order:approved_ts>=purchase_ts": "src_orders",
+    "order:delivered_carrier_ts>=purchase_ts": "src_orders",
+    "order:delivered_customer_ts>=purchase_ts": "src_orders",
+    "order:delivered_customer_ts>=delivered_carrier_ts": "src_orders",
+    "payment_equals_items": "central",
+    "zscore:price": "src_orders",
+    "zscore:freight_value": "src_orders",
+    "zscore:order_payment_value": "src_payments",
+    "zscore:product_weight_g": "src_catalog",
+    "modz:price": "src_orders",
+    "modz:freight_value": "src_orders",
+    "modz:order_payment_value": "src_payments",
+    "modz:product_weight_g": "src_catalog",
+    "iqr:price": "src_orders",
+    "iqr:freight_value": "src_orders",
+    "iqr:order_payment_value": "src_payments",
+    "iqr:product_weight_g": "src_catalog",
+    "logz:price": "src_orders",
+    "logz:freight_value": "src_orders",
+    "logz:order_payment_value": "src_payments",
+    "logz:product_weight_g": "src_catalog",
+    "logmodz:price": "src_orders",
+    "logmodz:freight_value": "src_orders",
+    "logmodz:order_payment_value": "src_payments",
+    "logmodz:product_weight_g": "src_catalog",
+    "logiqr:price": "src_orders",
+    "logiqr:freight_value": "src_orders",
+    "logiqr:order_payment_value": "src_payments",
+    "logiqr:product_weight_g": "src_catalog",
+    "hist:order_id+order_item_id": "src_orders",
+    "ctx:price_by_category": "central",
+    "burst:freight_by_seller_state": "central",
+    "fresh:load_lag": "src_orders"
+  },
+  "freshness": {
+    "min_lag_hours": 2.0,
+    "max_lag_hours": 170.0
+  }
+}

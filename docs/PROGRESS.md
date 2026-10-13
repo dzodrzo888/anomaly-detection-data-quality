@@ -17,7 +17,7 @@ Last updated: 2026-10-09
 | 8 | Experiments | done (Track A: 3 rates x 5 seeds; Track B: 9 scenarios x 2 references x 5 seeds) | `scripts/tune.py`, `scripts/run_track_a.py`, `scripts/run_track_b.py`, `scripts/make_report.py` | Results |
 | 9 | BigQuery layer | done (manual console run, 2026-10-04): GX = DuckDB = BigQuery row for row | `src/dq/rules/sql_rules.py`, `scripts/bigquery_bundle.py`, `results/bigquery/` | Architecture + Results |
 | 10 | Writing | not started | | Ch. 5-9 |
-| 12 | Review extensions | done except the BigQuery console run: held-out types, raw features, stronger rules, subtle bursts, natural anomalies, holdout tuning, scale test; BigQuery ML + 100x bundle prepared | `scripts/run_review.py`, `tune_rules.py`, `tune.py --holdout`, `scale_test.py`, `bigquery_ml_bundle.py`, `results/review/`, tables r1-r7 | Results 7.x / Discussion / Threats (writeup section 10) |
+| 12 | Review extensions | done: held-out types, raw features, stronger rules, subtle bursts, natural anomalies, holdout tuning, scale test, BigQuery ML + 100x rule run (2026-10-12) | `scripts/run_review.py`, `tune_rules.py`, `tune.py --holdout`, `scale_test.py`, `bigquery_ml_bundle.py`, `notebooks/02_bigquery_ml.ipynb`, `results/review/`, `results/bigquery_ml/`, tables r1-r8 | Results 7.x / Discussion / Threats (writeup section 10) |
 | 11 | Optional tool | done: `dqmon` CLI (fit / scan / rules / demo), 3 tests | `src/dq/monitor.py`, `src/dq/cli.py`, `scripts/eval_hybrid.py` | Discussion (practical implications) |
 
 ## How the code maps to the theory chapters
@@ -88,7 +88,7 @@ Last updated: 2026-10-09
     stays ~0.52, i.e. ranking quality does not depend on contamination when trained on clean data.
 14. **Drift (Track B):** the ML detectors *react* most to injected drift (same-week paired AUC 0.72-0.91 with a rolling
     reference vs 0.50-0.72 for GX batch rules and 0.50-0.76 for KS/PSI tests), but at their calibrated thresholds almost
-    none of that turns into attributable alarms (<= 12 % with a rolling reference), because natural 2018 drift already keeps the alarm rate at
+    none of that turns into attributable alarms (<= 15 % with a rolling reference), because natural 2018 drift already keeps the alarm rate at
     50 % (AE, LOF, rules) on the no-drift control. KS/PSI with a rolling reference has the best operating point
     (26 % false alarms, 41 % attributable detection for +25 % freight, 24 % for +50 % price). Isolation Forest has the
     fewest false alarms (6.5 %) but low sensitivity. With a fixed 2017 reference, false alarms are 82-94 % for all but IF.
@@ -114,15 +114,15 @@ Last updated: 2026-10-09
 17. **The main comparison is partly circular.** The clean reference was built by removing rows that break the same
     conditions the rules check (same 1-BRL tolerance); every schema injector has its own rule. Rule precision and
     100 % schema recall are expected by construction.
-18. **Held-out anomaly types** (no rule or feature written for them): rules_det recall 0.29 vs LOF 0.47, autoencoder
-    0.40. ML catches unit shifts (0.97) and swapped columns (0.74) that rules miss (≈0.01); rules catch truncated text
+18. **Held-out anomaly types** (no rule or feature written for them): rules_det recall 0.29 vs LOF 0.46, autoencoder
+    0.40. ML catches unit shifts (0.97) and swapped columns (0.73) that rules miss (≈0.01); rules catch truncated text
     (1.00) and a timezone shift (0.69) by accident; "valid but wrong" values (stale state, mean imputation) defeat both.
     Overall F1 still favours rules (0.64 vs 0.45).
 19. **Domain features carry part of the ML result.** With the domain-free `raw` set, PR-AUC drops 0.612 → 0.480
     (autoencoder) and 0.595 → 0.482 (LOF); recall on structural errors falls to 5-16 %; contextual recall keeps
-    LOF 0.41 / AE 0.31 (from 0.63 / 0.59).
+    LOF 0.39 / AE 0.31 (from 0.62 / 0.59).
 20. **Stronger rules:** log-scale statistical rules double modified-z precision but still lose F1; a key-vs-history
-    rule fixes retry duplicates (1.00); a windowed burst rule matches LOF on collective outliers (0.40 vs 0.37, F1
+    rule fixes retry duplicates (1.00); a windowed burst rule matches LOF on collective outliers (0.40 vs 0.36, F1
     0.747, the only extension that beats rules_det); a per-category price band catches only 0.20 of contextual
     outliers at its best threshold (ML keeps that advantage).
 21. **Truly collective anomalies (x1.2-1.5 bursts) defeat every record-level method** (max 0.35, at very low precision).
@@ -131,12 +131,23 @@ Last updated: 2026-10-09
 23. **Tuning on a 2017 holdout** changes no conclusion (PR-AUC within 0.015 in 11 of 12 cells).
 24. **Scale:** DuckDB SQL rules check 6.1 M rows in 2.7 s with exactly k x the flagged rows; LOF fit grows x140 for
     x10 data (215 s at 500k rows); IF and the autoencoder stay near-linear.
+25. **BigQuery at scale and BigQuery ML:** BigQuery runs the rule SQL on 6.1 M rows in 1.3 s with exactly the same
+    counts as DuckDB. A BigQuery ML autoencoder on the same 26 features is weaker than the local one (PR-AUC 0.22 vs
+    0.31, contextual recall 0.11 vs 0.59, 92 % flag agreement); k-means is similar (0.21). BigQuery ML's automatic
+    standardisation cannot take the never-seen-flag features, which are what make the local models strong.
+26. **LOF threshold fix (D17):** the LOF threshold now uses in-sample training LOF instead of novelty scores of the
+    training rows (self-neighbour bias). LOF F1 rises 0.004-0.024 (tuned clean 5 %: 0.405 -> 0.414), AUCs unchanged,
+    rolling Track B false alarms 0.50 -> 0.41. No ranking or conclusion changes; all LOF numbers in the docs updated.
+27. **On load vs central (D18):** 77 of 84 rules can run on load in the service that owns the columns. 54 % of the
+    injected anomalies can be caught there (83 % of what the rules catch), 11 % only centrally (orphan keys, FD,
+    payment mismatch). Per-batch uniqueness misses retry duplicates (0.7 %); history or the new freshness rule
+    (purchase-to-load lag, timeliness) catches all of them. F1 on load 0.64 vs central 0.72.
 
 ## Open items / decisions for the author
 
 - [x] Autoencoders are in the assignment (D1, confirmed by the author).
 - [x] BigQuery console run done; no credentials were stored on the Mac and the work account was not used.
-- [ ] **BigQuery console run of `exports/bigquery_ml_bundle/`** (BigQuery ML autoencoder + k-means, rules on
-      0.6 M / 6.1 M rows), then `python scripts/bigquery_ml_bundle.py compare`. Needs the thesis Google account in the
-      browser; no credentials on this Mac (the work gcloud login must not be used).
+- [x] BigQuery ML and the 0.6 M / 6.1 M-row rule run (2026-10-12, `notebooks/02_bigquery_ml.ipynb`), with a
+      thesis-only credential in `~/.config/gcloud-thesis/` (never the work gcloud login). Created tables and models
+      were deleted afterwards; the five rule-run tables remain (they expire 2026-12-03).
 - [ ] Check the Olist licence (CC BY-NC-SA 4.0 on Kaggle) before any public demo of a tool (Phase 11).

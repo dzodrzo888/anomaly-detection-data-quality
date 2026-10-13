@@ -58,8 +58,13 @@ unzip /tmp/olist.zip -d data/raw
 .venv/bin/python scripts/run_review.py holdout          # re-evaluate configurations whose tuning changed
 .venv/bin/python scripts/scale_test.py                  # DuckDB SQL 1x-100x, GX, ML fit/score vs size
 .venv/bin/python scripts/make_review_report.py          # tables r1-r7, figures r7-r8
-.venv/bin/python scripts/bigquery_ml_bundle.py export   # BigQuery ML + 100x rule run as a console bundle
-.venv/bin/python scripts/bigquery_ml_bundle.py compare  # after the console run
+.venv/bin/python scripts/bigquery_ml_bundle.py export   # BigQuery ML + 100x rule run: features and SQL
+.venv/bin/python scripts/bigquery_ml_bundle.py run      # upload + run in BigQuery (Python client)
+.venv/bin/python scripts/bigquery_ml_bundle.py compare  # metrics, agreement with the local model, scaled counts
+.venv/bin/python scripts/bigquery_ml_bundle.py cleanup  # delete the created tables and models
+# or run notebooks/02_bigquery_ml.ipynb, which does all four steps and keeps the outputs
+# BigQuery needs GOOGLE_APPLICATION_CREDENTIALS pointing at a thesis-only credential, e.g.
+#   CLOUDSDK_CONFIG=~/.config/gcloud-thesis gcloud auth application-default login
 ```
 On macOS, long runs stop while the machine sleeps; prefix them with `caffeinate -i`.
 
@@ -88,7 +93,7 @@ thesis claims. The Olist data is licensed for non-commercial use only.
 ```text
 configs/          injection, drift and experiment configs; tuned_params.yaml is generated
 docs/             decisions.md (design log), natural_issues.md (profiling), PROGRESS.md (status + findings)
-notebooks/        01_profiling.ipynb
+notebooks/        01_profiling.ipynb, 02_bigquery_ml.ipynb (BigQuery ML + rules at scale)
 sql/duckdb/       ETL and clean-reference SQL; generated rule SQL
 sql/bigquery/     generated BigQuery rule SQL
 src/dq/

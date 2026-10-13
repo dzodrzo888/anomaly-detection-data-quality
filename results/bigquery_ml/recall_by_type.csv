@@ -1,0 +1,93 @@
+anomaly_type,recall,n,subtype,engine,model
+duplicate,0.04935622317596566,466,ALL,local,"autoencoder, same columns"
+missing,0.24364123159303883,747,ALL,local,"autoencoder, same columns"
+outlier,0.4664429530201342,894,ALL,local,"autoencoder, same columns"
+schema,0.4642451759364359,881,ALL,local,"autoencoder, same columns"
+duplicate,0.02586206896551724,116,exact,local,"autoencoder, same columns"
+duplicate,0.08264462809917356,121,near,local,"autoencoder, same columns"
+duplicate,0.06086956521739131,115,rekeyed,local,"autoencoder, same columns"
+duplicate,0.02631578947368421,114,retry,local,"autoencoder, same columns"
+missing,0.09248554913294797,173,mar,local,"autoencoder, same columns"
+missing,0.12365591397849462,186,mcar,local,"autoencoder, same columns"
+missing,0.1711229946524064,187,mnar,local,"autoencoder, same columns"
+missing,0.5522388059701493,201,placeholder,local,"autoencoder, same columns"
+outlier,0.09090909090909091,275,collective,local,"autoencoder, same columns"
+outlier,0.5871559633027523,327,contextual,local,"autoencoder, same columns"
+outlier,0.684931506849315,292,point,local,"autoencoder, same columns"
+schema,0.504424778761062,113,delivered_before_purchase,local,"autoencoder, same columns"
+schema,0.1308411214953271,107,fd_violation,local,"autoencoder, same columns"
+schema,0.970873786407767,103,invalid_status,local,"autoencoder, same columns"
+schema,0.03305785123966942,121,malformed_id,local,"autoencoder, same columns"
+schema,0.1346153846153846,104,malformed_timestamp,local,"autoencoder, same columns"
+schema,1.0,108,negative_price,local,"autoencoder, same columns"
+schema,0.017391304347826087,115,orphan_fk,local,"autoencoder, same columns"
+schema,1.0,110,payment_mismatch,local,"autoencoder, same columns"
+duplicate,0.7575107296137339,466,ALL,local,"autoencoder, all features"
+missing,0.9009370816599732,747,ALL,local,"autoencoder, all features"
+outlier,0.4865771812080537,894,ALL,local,"autoencoder, all features"
+schema,0.7639046538024972,881,ALL,local,"autoencoder, all features"
+duplicate,1.0,116,exact,local,"autoencoder, all features"
+duplicate,1.0,121,near,local,"autoencoder, all features"
+duplicate,0.06086956521739131,115,rekeyed,local,"autoencoder, all features"
+duplicate,0.956140350877193,114,retry,local,"autoencoder, all features"
+missing,1.0,173,mar,local,"autoencoder, all features"
+missing,1.0,186,mcar,local,"autoencoder, all features"
+missing,1.0,187,mnar,local,"autoencoder, all features"
+missing,0.6318407960199005,201,placeholder,local,"autoencoder, all features"
+outlier,0.11272727272727273,275,collective,local,"autoencoder, all features"
+outlier,0.5963302752293578,327,contextual,local,"autoencoder, all features"
+outlier,0.7157534246575342,292,point,local,"autoencoder, all features"
+schema,0.6548672566371682,113,delivered_before_purchase,local,"autoencoder, all features"
+schema,0.4953271028037383,107,fd_violation,local,"autoencoder, all features"
+schema,0.970873786407767,103,invalid_status,local,"autoencoder, all features"
+schema,1.0,121,malformed_id,local,"autoencoder, all features"
+schema,1.0,104,malformed_timestamp,local,"autoencoder, all features"
+schema,1.0,108,negative_price,local,"autoencoder, all features"
+schema,0.02608695652173913,115,orphan_fk,local,"autoencoder, all features"
+schema,1.0,110,payment_mismatch,local,"autoencoder, all features"
+duplicate,0.06223175965665236,466,ALL,bigquery,autoencoder
+missing,0.19678714859437751,747,ALL,bigquery,autoencoder
+outlier,0.24161073825503357,894,ALL,bigquery,autoencoder
+schema,0.47219069239500566,881,ALL,bigquery,autoencoder
+duplicate,0.034482758620689655,116,exact,bigquery,autoencoder
+duplicate,0.08264462809917356,121,near,bigquery,autoencoder
+duplicate,0.08695652173913043,115,rekeyed,bigquery,autoencoder
+duplicate,0.043859649122807015,114,retry,bigquery,autoencoder
+missing,0.046242774566473986,173,mar,bigquery,autoencoder
+missing,0.10215053763440861,186,mcar,bigquery,autoencoder
+missing,0.0374331550802139,187,mnar,bigquery,autoencoder
+missing,0.5621890547263682,201,placeholder,bigquery,autoencoder
+outlier,0.04,275,collective,bigquery,autoencoder
+outlier,0.10703363914373089,327,contextual,bigquery,autoencoder
+outlier,0.5821917808219178,292,point,bigquery,autoencoder
+schema,0.5752212389380531,113,delivered_before_purchase,bigquery,autoencoder
+schema,0.11214953271028037,107,fd_violation,bigquery,autoencoder
+schema,1.0,103,invalid_status,bigquery,autoencoder
+schema,0.08264462809917356,121,malformed_id,bigquery,autoencoder
+schema,0.028846153846153848,104,malformed_timestamp,bigquery,autoencoder
+schema,1.0,108,negative_price,bigquery,autoencoder
+schema,0.043478260869565216,115,orphan_fk,bigquery,autoencoder
+schema,1.0,110,payment_mismatch,bigquery,autoencoder
+duplicate,0.07725321888412018,466,ALL,bigquery,kmeans
+missing,0.1994645247657296,747,ALL,bigquery,kmeans
+outlier,0.3713646532438479,894,ALL,bigquery,kmeans
+schema,0.3904653802497162,881,ALL,bigquery,kmeans
+duplicate,0.11206896551724138,116,exact,bigquery,kmeans
+duplicate,0.08264462809917356,121,near,bigquery,kmeans
+duplicate,0.05217391304347826,115,rekeyed,bigquery,kmeans
+duplicate,0.06140350877192982,114,retry,bigquery,kmeans
+missing,0.06358381502890173,173,mar,bigquery,kmeans
+missing,0.08064516129032258,186,mcar,bigquery,kmeans
+missing,0.06417112299465241,187,mnar,bigquery,kmeans
+missing,0.5522388059701493,201,placeholder,bigquery,kmeans
+outlier,0.10909090909090909,275,collective,bigquery,kmeans
+outlier,0.27217125382262997,327,contextual,bigquery,kmeans
+outlier,0.7294520547945206,292,point,bigquery,kmeans
+schema,0.3805309734513274,113,delivered_before_purchase,bigquery,kmeans
+schema,0.102803738317757,107,fd_violation,bigquery,kmeans
+schema,0.970873786407767,103,invalid_status,bigquery,kmeans
+schema,0.04132231404958678,121,malformed_id,bigquery,kmeans
+schema,0.009615384615384616,104,malformed_timestamp,bigquery,kmeans
+schema,1.0,108,negative_price,bigquery,kmeans
+schema,0.02608695652173913,115,orphan_fk,bigquery,kmeans
+schema,0.6636363636363637,110,payment_mismatch,bigquery,kmeans

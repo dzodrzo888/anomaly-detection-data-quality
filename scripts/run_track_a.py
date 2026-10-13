@@ -1,6 +1,8 @@
 """Track A: record-level comparison of the rule baseline and the three ML detectors.
 
-    python scripts/run_track_a.py [--rates 0.05] [--seeds 1 2] [--models iforest lof]
+    python scripts/run_track_a.py [--rates 0.05] [--seeds 1 2] [--models iforest lof] [--merge]
+
+--merge (with --models): keep the existing rows of every other ML model and replace only the rerun ones.
 
 Writes to results/track_a/:
     metrics.csv          one row per (rate, seed, method, variant, regime, feature_set)
@@ -38,6 +40,8 @@ def main(args):
 
     metrics, by_type = [], []
     OUT.mkdir(parents=True, exist_ok=True)
+    previous = {f: pd.read_csv(OUT / f) for f in ("metrics.csv", "recall_by_type.csv")
+                if args.merge and (OUT / f).exists()}
     for rate in rates:
         for seed in seeds:
             dirty, labels = get_dataset(clean, rate, seed, cfg["injection_config"])
@@ -83,12 +87,20 @@ def main(args):
                                   f"f1={m['f1']:.3f} roc={m['roc_auc']:.3f} pr={m['pr_auc']:.3f} "
                                   f"({out['seconds']:.1f}s)", flush=True)
             # checkpoint after every dataset
-            pd.DataFrame(metrics).to_csv(OUT / "metrics.csv", index=False)
-            pd.concat(by_type, ignore_index=True).to_csv(OUT / "recall_by_type.csv", index=False)
+            save(pd.DataFrame(metrics), "metrics.csv", previous, args)
+            save(pd.concat(by_type, ignore_index=True), "recall_by_type.csv", previous, args)
 
     write_json({"environment": environment_info(), "experiment": cfg, "tuned": tuned,
                 "injection": load_yaml(cfg["injection_config"]), "rule_profile": rules.summary_profile()},
                OUT / "run_info.json")
+
+
+def save(df: pd.DataFrame, name: str, previous: dict, args) -> None:
+    if args.merge and name in previous:
+        old = previous[name]
+        keep = ~old["method"].isin(list(args.models or []) + ["rules"])   # rules are rerun every time
+        df = pd.concat([old[keep], df], ignore_index=True)
+    df.to_csv(OUT / name, index=False)
 
 
 if __name__ == "__main__":
@@ -97,4 +109,5 @@ if __name__ == "__main__":
     p.add_argument("--seeds", type=int, nargs="*")
     p.add_argument("--models", nargs="*")
     p.add_argument("--no-tuned", action="store_true")
+    p.add_argument("--merge", action="store_true")
     main(p.parse_args())
