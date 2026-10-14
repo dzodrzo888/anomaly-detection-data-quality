@@ -108,7 +108,8 @@ def cmd_demo(a) -> None:
 
 
 def main(argv=None) -> None:
-    p = argparse.ArgumentParser(prog="dqmon", description="Hybrid data-quality monitor: rules + unsupervised ML.")
+    p = argparse.ArgumentParser(prog="dqmon",
+                                description="Hybrid data-quality monitor: rules + ML trained on clean history.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fit", help="learn rules, features and the ML model from trusted reference data")

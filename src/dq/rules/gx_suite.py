@@ -2,7 +2,8 @@
 
 GX is wrapped in this one module so the rest of the code does not depend on its API.
 Each expectation is tagged with the data-quality dimension it checks (Section 3.1.1):
-completeness (C), validity (V), uniqueness (U), consistency (K), statistical (S) and timeliness (T).
+completeness (C), validity (V), uniqueness (U), consistency (K), accuracy via statistical bounds (S)
+and timeliness (T).
 
 Validation uses result_format COMPLETE with `_row_id` as the index column, which turns the
 validation result into a record-level 0/1 prediction per expectation.
@@ -33,7 +34,7 @@ TS_REGEX = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"
 @dataclass
 class Rule:
     name: str
-    dimension: str          # C, V, U, K, S
+    dimension: str          # C, V, U, K, S (accuracy), T
     expectation: object
     keep_first_duplicate: bool = False
 

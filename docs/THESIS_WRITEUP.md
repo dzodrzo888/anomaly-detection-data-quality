@@ -39,7 +39,9 @@ threats (8.3, 8.4) were updated. The original numbers in sections 7-9 are unchan
 ## 2-4. Theory chapters - which parts the practical work actually exercises
 
 - **2.1 scoping sentence:** the injected anomalies and the rules cover **completeness, validity, uniqueness and
-  consistency** directly; **accuracy** via statistical outliers; **timeliness/distribution** via drift (Track B).
+  consistency** directly; **accuracy** via statistical outliers; **timeliness** via the freshness rule (10.9).
+  Drift (Track B) is a change of the data distribution over time, not a timeliness defect; present it as a
+  temporal property that cuts across dimensions (see `docs/REVIEW_2026-10-14.md`).
   Every injected subtype and every rule is tagged with its dimension in the code.
 - **2.2 taxonomy -> implementation** (one injector per concept; full catalogue in 5.4.1):
   missing values with Rubin's MCAR/MAR/MNAR plus disguised placeholders; duplicates (exact, near, retry, rekeyed);
@@ -161,7 +163,7 @@ Injection framework: `src/dq/inject/`, configs in `configs/injection_base.yaml` 
 | Outlier (accuracy) | point | Price × 20-100, freight × 20-50 or weight × 20-50 |
 | | contextual | Price set to 5-10× its *category* median but capped at 260 BRL, below every global outlier threshold |
 | | collective | Bursts of 25 consecutive orders (same week, same seller state) with freight × 1.8-2.6; each value alone is plausible |
-| Drift (timeliness/distribution, Track B) | sudden | Price × 1.10 / 1.25 / 1.50, or freight × 1.25, from week 18 of 2018 onwards |
+| Drift (distribution over time, Track B) | sudden | Price × 1.10 / 1.25 / 1.50, or freight × 1.25, from week 18 of 2018 onwards |
 | | gradual | Price factor ramps from 1.0 to 1.5 over 12 weeks |
 | | category mix | 50 % of rows of the 3 largest categories dropped from drifted weeks |
 | | missing rate | Null rate of the (legitimately nullable) delivery date raised by 5 % or 15 % |

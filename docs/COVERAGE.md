@@ -31,7 +31,7 @@ at rest, which is the design used. BigQuery ML has no Isolation Forest or LOF. B
 
 | Section | Status | Implemented as / evidence | Gap |
 |---|---|---|---|
-| 2.1 Dimensions: accuracy, completeness, consistency, timeliness, uniqueness, validity | covered | every injector and rule tagged with a dimension; drift (Track B) for timeliness as the thesis maps it in 2.2.5; freshness rule `fresh:load_lag` (purchase-to-load lag, D18) catches every late retry duplicate on load | - |
+| 2.1 Dimensions: accuracy, completeness, consistency, timeliness, uniqueness, validity | covered | every injector and rule tagged with a dimension; timeliness via the freshness rule; drift (Track B) as a distribution change over time (the thesis's mapping of drift to timeliness in 2.2.5 should be revised); freshness rule `fresh:load_lag` (purchase-to-load lag, D18) catches every late retry duplicate on load | - |
 | 2.2.1 Missing values: MCAR, MAR, MNAR | covered | `inject/missing.py` (mcar, mar by category, mnar by price) + disguised placeholders | - |
 | 2.2.2 Duplicates, near duplicates, integration without global id | covered | exact, near, retry (later batch), rekeyed (new key, same content) | - |
 | 2.2.3 Integrity constraints: intra- and inter-relational, key / inclusion / functional dependency, conditional constraint ("if X then not null") | covered | `inject/schema.py` (8 subtypes); rules: unique key, FK lookups, FD product→category, `not_null_if_delivered` | - |

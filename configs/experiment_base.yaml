@@ -7,8 +7,10 @@ tuning_rate: 0.05
 threshold_quantile: 0.95        # Decision D8: flag scores above the 95th percentile of training scores
 
 # Decision D5 (+ transductive): what the ML model is fitted on.
-#   clean         clean 2017 data
-#   contaminated  injected 2017 data (realistic)
+# In Chandola et al.'s (2009) terms only `contaminated` and `transductive` are unsupervised;
+# `clean` is semi-supervised (novelty detection: the model sees normal data only).
+#   clean         clean 2017 data (semi-supervised / novelty detection)
+#   contaminated  injected 2017 data (unsupervised, realistic)
 #   transductive  the 2018 test data itself (classical unsupervised use; threshold on its own scores)
 regimes: [clean, contaminated, transductive]
 

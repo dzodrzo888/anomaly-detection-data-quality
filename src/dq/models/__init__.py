@@ -1,4 +1,8 @@
-"""Unsupervised detectors (Section 3.2). Common interface: fit(X_train) then score(X) -> higher = more anomalous."""
+"""Anomaly detectors (Section 3.2). Common interface: fit(X_train) then score(X) -> higher = more anomalous.
+
+The detectors need no labels. Fitted on clean history they are used semi-supervised (novelty detection, the
+`clean` regime); fitted on contaminated or test data they are used unsupervised (Chandola et al., 2009).
+"""
 from __future__ import annotations
 
 from dq.models.autoencoder import AutoencoderDetector
