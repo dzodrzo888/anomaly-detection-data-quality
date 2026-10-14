@@ -2,7 +2,8 @@
 
 Practical part of a diploma thesis on detecting data-quality anomalies in distributed data systems.
 It compares a traditional rule-based baseline (Great Expectations plus statistical rules) with three
-unsupervised ML detectors (Isolation Forest, Local Outlier Factor, autoencoder). The comparison runs on
+label-free ML detectors (Isolation Forest, Local Outlier Factor, autoencoder), used both unsupervised and
+semi-supervised (trained on clean history, i.e. novelty detection). The comparison runs on
 e-commerce transactions from the Olist dataset, reshaped into a simulated multi-service pipeline with
 labeled, injected anomalies.
 

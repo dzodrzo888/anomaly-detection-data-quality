@@ -1,4 +1,4 @@
-"""Phase 11: the hybrid data-quality monitor packaged for reuse (rules OR one unsupervised ML detector).
+"""Phase 11: the hybrid data-quality monitor packaged for reuse (rules OR one ML detector trained on clean history).
 
 The design follows the thesis results: deterministic rules for what can be specified (completeness, validity,
 uniqueness, consistency) and an ML detector trained on trusted history for what cannot (contextual and
@@ -26,7 +26,7 @@ from dq.models import make_model, training_scores
 from dq.rules import FAMILIES, RuleBaseline
 from dq.rules.gx_suite import build_rules
 
-DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "statistical",
+DIMENSION_NAMES = {"C": "completeness", "V": "validity", "U": "uniqueness", "K": "consistency", "S": "accuracy",
                    "T": "timeliness"}
 
 
