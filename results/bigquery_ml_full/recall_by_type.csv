@@ -1,0 +1,461 @@
+anomaly_type,recall,n,subtype,engine,model,seed
+duplicate,0.7575107296137339,466,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+missing,0.8918205804749341,758,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+outlier,0.4750277469478357,901,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,0.7514060742407199,889,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+duplicate,1.0,116,exact,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+duplicate,1.0,121,near,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+duplicate,0.06086956521739131,115,rekeyed,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+duplicate,0.956140350877193,114,retry,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+missing,1.0,183,mar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+missing,1.0,188,mcar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+missing,1.0,190,mnar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+missing,0.583756345177665,197,placeholder,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+outlier,0.11272727272727273,275,collective,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+outlier,0.5765765765765766,333,contextual,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+outlier,0.6996587030716723,293,point,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,0.5508474576271186,118,delivered_before_purchase,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,0.4954954954954955,111,fd_violation,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,0.970873786407767,103,invalid_status,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,1.0,121,malformed_id,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,1.0,104,malformed_timestamp,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,1.0,108,negative_price,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,0.043859649122807015,114,orphan_fk,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+schema,1.0,110,payment_mismatch,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",1
+duplicate,0.7618025751072961,466,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+missing,0.9036939313984169,758,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+outlier,0.3806881243063263,901,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,0.7390326209223848,889,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+duplicate,1.0,116,exact,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+duplicate,1.0,121,near,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+duplicate,0.0782608695652174,115,rekeyed,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+duplicate,0.956140350877193,114,retry,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+missing,1.0,183,mar,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+missing,1.0,188,mcar,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+missing,1.0,190,mnar,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+missing,0.6294416243654822,197,placeholder,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+outlier,0.09454545454545454,275,collective,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+outlier,0.25825825825825827,333,contextual,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+outlier,0.78839590443686,293,point,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,0.4576271186440678,118,delivered_before_purchase,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,0.4954954954954955,111,fd_violation,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,0.9902912621359223,103,invalid_status,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,1.0,121,malformed_id,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,1.0,104,malformed_timestamp,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,1.0,108,negative_price,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,0.02631578947368421,114,orphan_fk,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+schema,1.0,110,payment_mismatch,local (PyTorch),"AE, standardizace jako BigQuery ML",1
+duplicate,0.7575107296137339,466,ALL,BigQuery ML,"autoencoder, 58 příznaků",1
+missing,0.895778364116095,758,ALL,BigQuery ML,"autoencoder, 58 příznaků",1
+outlier,0.2597114317425083,901,ALL,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,0.7289088863892014,889,ALL,BigQuery ML,"autoencoder, 58 příznaků",1
+duplicate,1.0,116,exact,BigQuery ML,"autoencoder, 58 příznaků",1
+duplicate,1.0,121,near,BigQuery ML,"autoencoder, 58 příznaků",1
+duplicate,0.06086956521739131,115,rekeyed,BigQuery ML,"autoencoder, 58 příznaků",1
+duplicate,0.956140350877193,114,retry,BigQuery ML,"autoencoder, 58 příznaků",1
+missing,1.0,183,mar,BigQuery ML,"autoencoder, 58 příznaků",1
+missing,1.0,188,mcar,BigQuery ML,"autoencoder, 58 příznaků",1
+missing,1.0,190,mnar,BigQuery ML,"autoencoder, 58 příznaků",1
+missing,0.5989847715736041,197,placeholder,BigQuery ML,"autoencoder, 58 příznaků",1
+outlier,0.05818181818181818,275,collective,BigQuery ML,"autoencoder, 58 příznaků",1
+outlier,0.07807807807807808,333,contextual,BigQuery ML,"autoencoder, 58 příznaků",1
+outlier,0.6552901023890785,293,point,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,0.3644067796610169,118,delivered_before_purchase,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,0.5045045045045045,111,fd_violation,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,1.0,103,invalid_status,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,1.0,121,malformed_id,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,1.0,104,malformed_timestamp,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,1.0,108,negative_price,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,0.02631578947368421,114,orphan_fk,BigQuery ML,"autoencoder, 58 příznaků",1
+schema,1.0,110,payment_mismatch,BigQuery ML,"autoencoder, 58 příznaků",1
+duplicate,0.7639484978540773,466,ALL,BigQuery ML,"kmeans, 58 příznaků",1
+missing,0.9036939313984169,758,ALL,BigQuery ML,"kmeans, 58 příznaků",1
+outlier,0.38290788013318533,901,ALL,BigQuery ML,"kmeans, 58 příznaků",1
+schema,0.7412823397075365,889,ALL,BigQuery ML,"kmeans, 58 příznaků",1
+duplicate,1.0,116,exact,BigQuery ML,"kmeans, 58 příznaků",1
+duplicate,1.0,121,near,BigQuery ML,"kmeans, 58 příznaků",1
+duplicate,0.08695652173913043,115,rekeyed,BigQuery ML,"kmeans, 58 příznaků",1
+duplicate,0.956140350877193,114,retry,BigQuery ML,"kmeans, 58 příznaků",1
+missing,1.0,183,mar,BigQuery ML,"kmeans, 58 příznaků",1
+missing,1.0,188,mcar,BigQuery ML,"kmeans, 58 příznaků",1
+missing,1.0,190,mnar,BigQuery ML,"kmeans, 58 příznaků",1
+missing,0.6294416243654822,197,placeholder,BigQuery ML,"kmeans, 58 příznaků",1
+outlier,0.09818181818181818,275,collective,BigQuery ML,"kmeans, 58 příznaků",1
+outlier,0.3123123123123123,333,contextual,BigQuery ML,"kmeans, 58 příznaků",1
+outlier,0.7303754266211604,293,point,BigQuery ML,"kmeans, 58 příznaků",1
+schema,0.5169491525423728,118,delivered_before_purchase,BigQuery ML,"kmeans, 58 příznaků",1
+schema,0.5135135135135135,111,fd_violation,BigQuery ML,"kmeans, 58 příznaků",1
+schema,0.8543689320388349,103,invalid_status,BigQuery ML,"kmeans, 58 příznaků",1
+schema,1.0,121,malformed_id,BigQuery ML,"kmeans, 58 příznaků",1
+schema,1.0,104,malformed_timestamp,BigQuery ML,"kmeans, 58 příznaků",1
+schema,1.0,108,negative_price,BigQuery ML,"kmeans, 58 příznaků",1
+schema,0.08771929824561403,114,orphan_fk,BigQuery ML,"kmeans, 58 příznaků",1
+schema,1.0,110,payment_mismatch,BigQuery ML,"kmeans, 58 příznaků",1
+duplicate,0.7371937639198218,449,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+missing,0.9047619047619048,777,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+outlier,0.4423076923076923,1040,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,0.7839643652561247,898,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+duplicate,1.0,113,exact,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+duplicate,1.0,108,near,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+duplicate,0.043859649122807015,114,rekeyed,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+duplicate,0.9210526315789473,114,retry,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+missing,1.0,193,mar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+missing,1.0,196,mcar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+missing,1.0,177,mnar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+missing,0.6492890995260664,211,placeholder,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+outlier,0.11733333333333333,375,collective,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+outlier,0.5555555555555556,342,contextual,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+outlier,0.6996904024767802,323,point,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,0.6090909090909091,110,delivered_before_purchase,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,0.5625,112,fd_violation,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,0.9652173913043478,115,invalid_status,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,1.0,121,malformed_id,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,1.0,109,malformed_timestamp,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,1.0,116,negative_price,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,0.057692307692307696,104,orphan_fk,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+schema,1.0,111,payment_mismatch,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",2
+duplicate,0.7371937639198218,449,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+missing,0.9163449163449163,777,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+outlier,0.3490384615384615,1040,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,0.77728285077951,898,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+duplicate,1.0,113,exact,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+duplicate,1.0,108,near,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+duplicate,0.043859649122807015,114,rekeyed,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+duplicate,0.9210526315789473,114,retry,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+missing,1.0,193,mar,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+missing,1.0,196,mcar,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+missing,1.0,177,mnar,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+missing,0.6919431279620853,211,placeholder,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+outlier,0.07466666666666667,375,collective,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+outlier,0.23684210526315788,342,contextual,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+outlier,0.7863777089783281,323,point,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,0.5545454545454546,110,delivered_before_purchase,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,0.5535714285714286,112,fd_violation,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,1.0,115,invalid_status,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,1.0,121,malformed_id,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,1.0,109,malformed_timestamp,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,1.0,116,negative_price,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,0.028846153846153848,104,orphan_fk,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+schema,1.0,111,payment_mismatch,local (PyTorch),"AE, standardizace jako BigQuery ML",2
+duplicate,0.7394209354120267,449,ALL,BigQuery ML,"autoencoder, 58 příznaků",2
+missing,0.9073359073359073,777,ALL,BigQuery ML,"autoencoder, 58 příznaků",2
+outlier,0.24711538461538463,1040,ALL,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,0.7494432071269488,898,ALL,BigQuery ML,"autoencoder, 58 příznaků",2
+duplicate,1.0,113,exact,BigQuery ML,"autoencoder, 58 příznaků",2
+duplicate,1.0,108,near,BigQuery ML,"autoencoder, 58 příznaků",2
+duplicate,0.05263157894736842,114,rekeyed,BigQuery ML,"autoencoder, 58 příznaků",2
+duplicate,0.9210526315789473,114,retry,BigQuery ML,"autoencoder, 58 příznaků",2
+missing,1.0,193,mar,BigQuery ML,"autoencoder, 58 příznaků",2
+missing,1.0,196,mcar,BigQuery ML,"autoencoder, 58 příznaků",2
+missing,1.0,177,mnar,BigQuery ML,"autoencoder, 58 příznaků",2
+missing,0.6587677725118484,211,placeholder,BigQuery ML,"autoencoder, 58 příznaků",2
+outlier,0.088,375,collective,BigQuery ML,"autoencoder, 58 příznaků",2
+outlier,0.04678362573099415,342,contextual,BigQuery ML,"autoencoder, 58 příznaků",2
+outlier,0.6439628482972136,323,point,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,0.32727272727272727,110,delivered_before_purchase,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,0.5446428571428571,112,fd_violation,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,1.0,115,invalid_status,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,1.0,121,malformed_id,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,1.0,109,malformed_timestamp,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,1.0,116,negative_price,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,0.038461538461538464,104,orphan_fk,BigQuery ML,"autoencoder, 58 příznaků",2
+schema,1.0,111,payment_mismatch,BigQuery ML,"autoencoder, 58 příznaků",2
+duplicate,0.7483296213808464,449,ALL,BigQuery ML,"kmeans, 58 příznaků",2
+missing,0.9124839124839125,777,ALL,BigQuery ML,"kmeans, 58 příznaků",2
+outlier,0.3557692307692308,1040,ALL,BigQuery ML,"kmeans, 58 příznaků",2
+schema,0.7706013363028953,898,ALL,BigQuery ML,"kmeans, 58 příznaků",2
+duplicate,1.0,113,exact,BigQuery ML,"kmeans, 58 příznaků",2
+duplicate,1.0,108,near,BigQuery ML,"kmeans, 58 příznaků",2
+duplicate,0.08771929824561403,114,rekeyed,BigQuery ML,"kmeans, 58 příznaků",2
+duplicate,0.9210526315789473,114,retry,BigQuery ML,"kmeans, 58 příznaků",2
+missing,1.0,193,mar,BigQuery ML,"kmeans, 58 příznaků",2
+missing,1.0,196,mcar,BigQuery ML,"kmeans, 58 příznaků",2
+missing,1.0,177,mnar,BigQuery ML,"kmeans, 58 příznaků",2
+missing,0.6777251184834123,211,placeholder,BigQuery ML,"kmeans, 58 příznaků",2
+outlier,0.09866666666666667,375,collective,BigQuery ML,"kmeans, 58 příznaků",2
+outlier,0.2894736842105263,342,contextual,BigQuery ML,"kmeans, 58 příznaků",2
+outlier,0.7244582043343654,323,point,BigQuery ML,"kmeans, 58 příznaků",2
+schema,0.5818181818181818,110,delivered_before_purchase,BigQuery ML,"kmeans, 58 příznaků",2
+schema,0.5446428571428571,112,fd_violation,BigQuery ML,"kmeans, 58 příznaků",2
+schema,0.8869565217391304,115,invalid_status,BigQuery ML,"kmeans, 58 příznaků",2
+schema,1.0,121,malformed_id,BigQuery ML,"kmeans, 58 příznaků",2
+schema,1.0,109,malformed_timestamp,BigQuery ML,"kmeans, 58 příznaků",2
+schema,1.0,116,negative_price,BigQuery ML,"kmeans, 58 příznaků",2
+schema,0.07692307692307693,104,orphan_fk,BigQuery ML,"kmeans, 58 příznaků",2
+schema,1.0,111,payment_mismatch,BigQuery ML,"kmeans, 58 příznaků",2
+duplicate,0.7473460721868365,471,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+missing,0.8899456521739131,736,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+outlier,0.4663820704375667,937,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,0.7621809744779582,862,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+duplicate,1.0,117,exact,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+duplicate,1.0,120,near,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+duplicate,0.04201680672268908,119,rekeyed,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+duplicate,0.9565217391304348,115,retry,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+missing,1.0,184,mar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+missing,1.0,170,mcar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+missing,1.0,187,mnar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+missing,0.5846153846153846,195,placeholder,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+outlier,0.09666666666666666,300,collective,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+outlier,0.6017699115044248,339,contextual,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+outlier,0.6845637583892618,298,point,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,0.6448598130841121,107,delivered_before_purchase,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,0.453781512605042,119,fd_violation,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,0.9805825242718447,103,invalid_status,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,1.0,107,malformed_id,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,1.0,105,malformed_timestamp,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,1.0,102,negative_price,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,0.05660377358490566,106,orphan_fk,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+schema,1.0,113,payment_mismatch,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",3
+duplicate,0.7473460721868365,471,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+missing,0.8926630434782609,736,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+outlier,0.35432230522945574,937,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,0.7563805104408353,862,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+duplicate,1.0,117,exact,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+duplicate,1.0,120,near,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+duplicate,0.04201680672268908,119,rekeyed,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+duplicate,0.9565217391304348,115,retry,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+missing,1.0,184,mar,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+missing,1.0,170,mcar,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+missing,1.0,187,mnar,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+missing,0.5948717948717949,195,placeholder,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+outlier,0.08333333333333333,300,collective,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+outlier,0.23893805309734514,339,contextual,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+outlier,0.7583892617449665,298,point,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,0.5794392523364486,107,delivered_before_purchase,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,0.453781512605042,119,fd_violation,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,1.0,103,invalid_status,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,1.0,107,malformed_id,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,1.0,105,malformed_timestamp,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,1.0,102,negative_price,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,0.05660377358490566,106,orphan_fk,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+schema,1.0,113,payment_mismatch,local (PyTorch),"AE, standardizace jako BigQuery ML",3
+duplicate,0.7452229299363057,471,ALL,BigQuery ML,"autoencoder, 58 příznaků",3
+missing,0.8817934782608695,736,ALL,BigQuery ML,"autoencoder, 58 příznaků",3
+outlier,0.24332977588046958,937,ALL,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,0.7331786542923434,862,ALL,BigQuery ML,"autoencoder, 58 příznaků",3
+duplicate,1.0,117,exact,BigQuery ML,"autoencoder, 58 příznaků",3
+duplicate,1.0,120,near,BigQuery ML,"autoencoder, 58 příznaků",3
+duplicate,0.03361344537815126,119,rekeyed,BigQuery ML,"autoencoder, 58 příznaků",3
+duplicate,0.9565217391304348,115,retry,BigQuery ML,"autoencoder, 58 příznaků",3
+missing,1.0,184,mar,BigQuery ML,"autoencoder, 58 příznaků",3
+missing,1.0,170,mcar,BigQuery ML,"autoencoder, 58 příznaků",3
+missing,1.0,187,mnar,BigQuery ML,"autoencoder, 58 příznaků",3
+missing,0.5538461538461539,195,placeholder,BigQuery ML,"autoencoder, 58 příznaků",3
+outlier,0.08666666666666667,300,collective,BigQuery ML,"autoencoder, 58 příznaků",3
+outlier,0.0471976401179941,339,contextual,BigQuery ML,"autoencoder, 58 příznaků",3
+outlier,0.6241610738255033,298,point,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,0.37383177570093457,107,delivered_before_purchase,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,0.453781512605042,119,fd_violation,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,1.0,103,invalid_status,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,1.0,107,malformed_id,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,1.0,105,malformed_timestamp,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,1.0,102,negative_price,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,0.07547169811320754,106,orphan_fk,BigQuery ML,"autoencoder, 58 příznaků",3
+schema,1.0,113,payment_mismatch,BigQuery ML,"autoencoder, 58 příznaků",3
+duplicate,0.7494692144373672,471,ALL,BigQuery ML,"kmeans, 58 příznaků",3
+missing,0.8817934782608695,736,ALL,BigQuery ML,"kmeans, 58 příznaků",3
+outlier,0.35538954108858056,937,ALL,BigQuery ML,"kmeans, 58 příznaků",3
+schema,0.7436194895591647,862,ALL,BigQuery ML,"kmeans, 58 příznaků",3
+duplicate,1.0,117,exact,BigQuery ML,"kmeans, 58 příznaků",3
+duplicate,1.0,120,near,BigQuery ML,"kmeans, 58 příznaků",3
+duplicate,0.04201680672268908,119,rekeyed,BigQuery ML,"kmeans, 58 příznaků",3
+duplicate,0.9652173913043478,115,retry,BigQuery ML,"kmeans, 58 příznaků",3
+missing,1.0,184,mar,BigQuery ML,"kmeans, 58 příznaků",3
+missing,1.0,170,mcar,BigQuery ML,"kmeans, 58 příznaků",3
+missing,1.0,187,mnar,BigQuery ML,"kmeans, 58 příznaků",3
+missing,0.5538461538461539,195,placeholder,BigQuery ML,"kmeans, 58 příznaků",3
+outlier,0.14666666666666667,300,collective,BigQuery ML,"kmeans, 58 příznaků",3
+outlier,0.25073746312684364,339,contextual,BigQuery ML,"kmeans, 58 příznaků",3
+outlier,0.6845637583892618,298,point,BigQuery ML,"kmeans, 58 příznaků",3
+schema,0.5981308411214953,107,delivered_before_purchase,BigQuery ML,"kmeans, 58 příznaků",3
+schema,0.44537815126050423,119,fd_violation,BigQuery ML,"kmeans, 58 příznaků",3
+schema,0.8737864077669902,103,invalid_status,BigQuery ML,"kmeans, 58 příznaků",3
+schema,1.0,107,malformed_id,BigQuery ML,"kmeans, 58 příznaků",3
+schema,1.0,105,malformed_timestamp,BigQuery ML,"kmeans, 58 příznaků",3
+schema,1.0,102,negative_price,BigQuery ML,"kmeans, 58 příznaků",3
+schema,0.0660377358490566,106,orphan_fk,BigQuery ML,"kmeans, 58 příznaků",3
+schema,1.0,113,payment_mismatch,BigQuery ML,"kmeans, 58 příznaků",3
+duplicate,0.7681818181818182,440,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+missing,0.8964194373401535,782,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+outlier,0.46618106139438087,961,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,0.7836919592298981,883,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+duplicate,1.0,113,exact,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+duplicate,1.0,115,near,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+duplicate,0.04,100,rekeyed,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+duplicate,0.9464285714285714,112,retry,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+missing,1.0,220,mar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+missing,1.0,187,mcar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+missing,1.0,188,mnar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+missing,0.5668449197860963,187,placeholder,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+outlier,0.07,300,collective,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+outlier,0.5722379603399433,353,contextual,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+outlier,0.7305194805194806,308,point,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,0.7304347826086957,115,delivered_before_purchase,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,0.5445544554455446,101,fd_violation,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,0.9821428571428571,112,invalid_status,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,1.0,108,malformed_id,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,1.0,109,malformed_timestamp,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,1.0,121,negative_price,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,0.042735042735042736,117,orphan_fk,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+schema,1.0,100,payment_mismatch,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",4
+duplicate,0.7659090909090909,440,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+missing,0.90153452685422,782,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+outlier,0.36524453694068676,961,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,0.7576443941109853,883,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+duplicate,1.0,113,exact,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+duplicate,1.0,115,near,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+duplicate,0.03,100,rekeyed,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+duplicate,0.9464285714285714,112,retry,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+missing,1.0,220,mar,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+missing,1.0,187,mcar,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+missing,1.0,188,mnar,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+missing,0.5882352941176471,187,placeholder,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+outlier,0.05333333333333334,300,collective,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+outlier,0.26345609065155806,353,contextual,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+outlier,0.7857142857142857,308,point,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,0.5478260869565217,115,delivered_before_purchase,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,0.5148514851485149,101,fd_violation,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,1.0,112,invalid_status,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,1.0,108,malformed_id,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,1.0,109,malformed_timestamp,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,1.0,121,negative_price,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,0.03418803418803419,117,orphan_fk,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+schema,1.0,100,payment_mismatch,local (PyTorch),"AE, standardizace jako BigQuery ML",4
+duplicate,0.7704545454545455,440,ALL,BigQuery ML,"autoencoder, 58 příznaků",4
+missing,0.8976982097186701,782,ALL,BigQuery ML,"autoencoder, 58 příznaků",4
+outlier,0.2497398543184183,961,ALL,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,0.7508493771234428,883,ALL,BigQuery ML,"autoencoder, 58 příznaků",4
+duplicate,1.0,113,exact,BigQuery ML,"autoencoder, 58 příznaků",4
+duplicate,1.0,115,near,BigQuery ML,"autoencoder, 58 příznaků",4
+duplicate,0.05,100,rekeyed,BigQuery ML,"autoencoder, 58 příznaků",4
+duplicate,0.9464285714285714,112,retry,BigQuery ML,"autoencoder, 58 příznaků",4
+missing,1.0,220,mar,BigQuery ML,"autoencoder, 58 příznaků",4
+missing,1.0,187,mcar,BigQuery ML,"autoencoder, 58 příznaků",4
+missing,1.0,188,mnar,BigQuery ML,"autoencoder, 58 příznaků",4
+missing,0.5721925133689839,187,placeholder,BigQuery ML,"autoencoder, 58 příznaků",4
+outlier,0.07666666666666666,300,collective,BigQuery ML,"autoencoder, 58 příznaků",4
+outlier,0.059490084985835696,353,contextual,BigQuery ML,"autoencoder, 58 příznaků",4
+outlier,0.6363636363636364,308,point,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,0.4782608695652174,115,delivered_before_purchase,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,0.5247524752475248,101,fd_violation,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,1.0,112,invalid_status,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,1.0,108,malformed_id,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,1.0,109,malformed_timestamp,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,1.0,121,negative_price,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,0.042735042735042736,117,orphan_fk,BigQuery ML,"autoencoder, 58 příznaků",4
+schema,1.0,100,payment_mismatch,BigQuery ML,"autoencoder, 58 příznaků",4
+duplicate,0.7704545454545455,440,ALL,BigQuery ML,"kmeans, 58 příznaků",4
+missing,0.9002557544757033,782,ALL,BigQuery ML,"kmeans, 58 příznaků",4
+outlier,0.36420395421436,961,ALL,BigQuery ML,"kmeans, 58 příznaků",4
+schema,0.7553793884484711,883,ALL,BigQuery ML,"kmeans, 58 příznaků",4
+duplicate,1.0,113,exact,BigQuery ML,"kmeans, 58 příznaků",4
+duplicate,1.0,115,near,BigQuery ML,"kmeans, 58 příznaků",4
+duplicate,0.05,100,rekeyed,BigQuery ML,"kmeans, 58 příznaků",4
+duplicate,0.9464285714285714,112,retry,BigQuery ML,"kmeans, 58 příznaků",4
+missing,1.0,220,mar,BigQuery ML,"kmeans, 58 příznaků",4
+missing,1.0,187,mcar,BigQuery ML,"kmeans, 58 příznaků",4
+missing,1.0,188,mnar,BigQuery ML,"kmeans, 58 příznaků",4
+missing,0.5828877005347594,187,placeholder,BigQuery ML,"kmeans, 58 příznaků",4
+outlier,0.1,300,collective,BigQuery ML,"kmeans, 58 příznaků",4
+outlier,0.2776203966005666,353,contextual,BigQuery ML,"kmeans, 58 příznaků",4
+outlier,0.7207792207792207,308,point,BigQuery ML,"kmeans, 58 příznaků",4
+schema,0.6173913043478261,115,delivered_before_purchase,BigQuery ML,"kmeans, 58 příznaků",4
+schema,0.5346534653465347,101,fd_violation,BigQuery ML,"kmeans, 58 příznaků",4
+schema,0.8392857142857143,112,invalid_status,BigQuery ML,"kmeans, 58 příznaků",4
+schema,1.0,108,malformed_id,BigQuery ML,"kmeans, 58 příznaků",4
+schema,1.0,109,malformed_timestamp,BigQuery ML,"kmeans, 58 příznaků",4
+schema,1.0,121,negative_price,BigQuery ML,"kmeans, 58 příznaků",4
+schema,0.08547008547008547,117,orphan_fk,BigQuery ML,"kmeans, 58 příznaků",4
+schema,1.0,100,payment_mismatch,BigQuery ML,"kmeans, 58 příznaků",4
+duplicate,0.7751605995717344,467,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+missing,0.8930555555555556,720,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+outlier,0.45096056622851366,989,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,0.765524625267666,934,ALL,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+duplicate,1.0,109,exact,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+duplicate,1.0,119,near,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+duplicate,0.09649122807017543,114,rekeyed,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+duplicate,0.984,125,retry,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+missing,1.0,188,mar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+missing,1.0,186,mcar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+missing,1.0,169,mnar,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+missing,0.5649717514124294,177,placeholder,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+outlier,0.10571428571428572,350,collective,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+outlier,0.5634674922600619,323,contextual,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+outlier,0.7183544303797469,316,point,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,0.6306306306306306,111,delivered_before_purchase,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,0.42735042735042733,117,fd_violation,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,0.9922480620155039,129,invalid_status,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,1.0,127,malformed_id,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,1.0,108,malformed_timestamp,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,1.0,113,negative_price,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,0.06779661016949153,118,orphan_fk,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+schema,1.0,111,payment_mismatch,local (PyTorch),"AE, 58 příznaků, hlavní konfigurace",5
+duplicate,0.7665952890792291,467,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+missing,0.8972222222222223,720,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+outlier,0.3902932254802831,989,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,0.7505353319057816,934,ALL,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+duplicate,1.0,109,exact,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+duplicate,1.0,119,near,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+duplicate,0.06140350877192982,114,rekeyed,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+duplicate,0.984,125,retry,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+missing,1.0,188,mar,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+missing,1.0,186,mcar,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+missing,1.0,169,mnar,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+missing,0.5819209039548022,177,placeholder,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+outlier,0.10571428571428572,350,collective,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+outlier,0.2848297213622291,323,contextual,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+outlier,0.8132911392405063,316,point,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,0.5225225225225225,111,delivered_before_purchase,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,0.41025641025641024,117,fd_violation,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,1.0,129,invalid_status,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,1.0,127,malformed_id,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,1.0,108,malformed_timestamp,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,1.0,113,negative_price,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,0.059322033898305086,118,orphan_fk,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+schema,1.0,111,payment_mismatch,local (PyTorch),"AE, standardizace jako BigQuery ML",5
+duplicate,0.7601713062098501,467,ALL,BigQuery ML,"autoencoder, 58 příznaků",5
+missing,0.8888888888888888,720,ALL,BigQuery ML,"autoencoder, 58 příznaků",5
+outlier,0.24974721941354905,989,ALL,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,0.7441113490364025,934,ALL,BigQuery ML,"autoencoder, 58 příznaků",5
+duplicate,1.0,109,exact,BigQuery ML,"autoencoder, 58 příznaků",5
+duplicate,1.0,119,near,BigQuery ML,"autoencoder, 58 příznaků",5
+duplicate,0.03508771929824561,114,rekeyed,BigQuery ML,"autoencoder, 58 příznaků",5
+duplicate,0.984,125,retry,BigQuery ML,"autoencoder, 58 příznaků",5
+missing,1.0,188,mar,BigQuery ML,"autoencoder, 58 příznaků",5
+missing,1.0,186,mcar,BigQuery ML,"autoencoder, 58 příznaků",5
+missing,1.0,169,mnar,BigQuery ML,"autoencoder, 58 příznaků",5
+missing,0.5480225988700564,177,placeholder,BigQuery ML,"autoencoder, 58 příznaků",5
+outlier,0.054285714285714284,350,collective,BigQuery ML,"autoencoder, 58 příznaků",5
+outlier,0.04953560371517028,323,contextual,BigQuery ML,"autoencoder, 58 příznaků",5
+outlier,0.6708860759493671,316,point,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,0.43243243243243246,111,delivered_before_purchase,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,0.42735042735042733,117,fd_violation,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,1.0,129,invalid_status,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,1.0,127,malformed_id,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,1.0,108,malformed_timestamp,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,1.0,113,negative_price,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,0.07627118644067797,118,orphan_fk,BigQuery ML,"autoencoder, 58 příznaků",5
+schema,1.0,111,payment_mismatch,BigQuery ML,"autoencoder, 58 příznaků",5
+duplicate,0.7665952890792291,467,ALL,BigQuery ML,"kmeans, 58 příznaků",5
+missing,0.8930555555555556,720,ALL,BigQuery ML,"kmeans, 58 příznaků",5
+outlier,0.36299292214357937,989,ALL,BigQuery ML,"kmeans, 58 příznaků",5
+schema,0.7526766595289079,934,ALL,BigQuery ML,"kmeans, 58 příznaků",5
+duplicate,1.0,109,exact,BigQuery ML,"kmeans, 58 příznaků",5
+duplicate,1.0,119,near,BigQuery ML,"kmeans, 58 příznaků",5
+duplicate,0.06140350877192982,114,rekeyed,BigQuery ML,"kmeans, 58 příznaků",5
+duplicate,0.984,125,retry,BigQuery ML,"kmeans, 58 příznaků",5
+missing,1.0,188,mar,BigQuery ML,"kmeans, 58 příznaků",5
+missing,1.0,186,mcar,BigQuery ML,"kmeans, 58 příznaků",5
+missing,1.0,169,mnar,BigQuery ML,"kmeans, 58 příznaků",5
+missing,0.5649717514124294,177,placeholder,BigQuery ML,"kmeans, 58 příznaků",5
+outlier,0.11714285714285715,350,collective,BigQuery ML,"kmeans, 58 příznaků",5
+outlier,0.2848297213622291,323,contextual,BigQuery ML,"kmeans, 58 příznaků",5
+outlier,0.7151898734177216,316,point,BigQuery ML,"kmeans, 58 příznaků",5
+schema,0.5675675675675675,111,delivered_before_purchase,BigQuery ML,"kmeans, 58 příznaků",5
+schema,0.46153846153846156,117,fd_violation,BigQuery ML,"kmeans, 58 příznaků",5
+schema,0.9147286821705426,129,invalid_status,BigQuery ML,"kmeans, 58 příznaků",5
+schema,1.0,127,malformed_id,BigQuery ML,"kmeans, 58 příznaků",5
+schema,1.0,108,malformed_timestamp,BigQuery ML,"kmeans, 58 příznaků",5
+schema,1.0,113,negative_price,BigQuery ML,"kmeans, 58 příznaků",5
+schema,0.07627118644067797,118,orphan_fk,BigQuery ML,"kmeans, 58 příznaků",5
+schema,1.0,111,payment_mismatch,BigQuery ML,"kmeans, 58 příznaků",5
