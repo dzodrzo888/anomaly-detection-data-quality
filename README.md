@@ -63,6 +63,12 @@ unzip /tmp/olist.zip -d data/raw
 .venv/bin/python scripts/bigquery_ml_bundle.py compare  # metrics, agreement with the local model, scaled counts
 .venv/bin/python scripts/bigquery_ml_bundle.py cleanup  # delete the created tables and models
 # or run notebooks/02_bigquery_ml.ipynb, which does all four steps and keeps the outputs
+.venv/bin/python scripts/bigquery_ml_full.py export     # BigQuery ML with all 58 features (constant flags added in SQL), seeds 1-5
+.venv/bin/python scripts/bigquery_ml_full.py run        # upload + train AE and k-means in BigQuery ML
+.venv/bin/python scripts/bigquery_ml_full.py compare    # vs local AE and a local AE with BigQuery-style standardisation
+.venv/bin/python scripts/bigquery_ml_full.py cleanup
+.venv/bin/python scripts/h3_iforest_features.py         # IF on all features vs three price features (H3 check)
+.venv/bin/python scripts/natural_drift_figure.py        # figure r9: natural drift in the clean reference
 # BigQuery needs GOOGLE_APPLICATION_CREDENTIALS pointing at a thesis-only credential, e.g.
 #   CLOUDSDK_CONFIG=~/.config/gcloud-thesis gcloud auth application-default login
 ```

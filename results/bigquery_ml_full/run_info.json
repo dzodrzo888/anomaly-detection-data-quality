@@ -1,0 +1,81 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "duckdb": "1.5.6",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scikit-learn": "1.9.1",
+      "pyod": "3.6.6",
+      "great_expectations": "1.23.2",
+      "torch": "2.14.1+cpu",
+      "scipy": "1.18.1"
+    }
+  },
+  "job_info": {
+    "upload_mlf_train": {
+      "seconds": 6.38,
+      "rows": 49755
+    },
+    "upload_mlf_test": {
+      "seconds": 9.8,
+      "rows": 304273
+    },
+    "01_create_autoencoder": {
+      "duration_s": 1259.012,
+      "bytes_processed": 31931092611,
+      "slot_ms": 18190362,
+      "statement": "CREATE_MODEL"
+    },
+    "02_create_kmeans": {
+      "duration_s": 35.525,
+      "bytes_processed": 10349040,
+      "slot_ms": 173262,
+      "statement": "CREATE_MODEL"
+    },
+    "03_scores_ae": {
+      "duration_s": 4.381,
+      "bytes_processed": 170013232,
+      "slot_ms": 10084,
+      "statement": "CREATE_TABLE_AS_SELECT"
+    },
+    "04_scores_km": {
+      "duration_s": 2.186,
+      "bytes_processed": 169140070,
+      "slot_ms": 42750,
+      "statement": "CREATE_TABLE_AS_SELECT"
+    },
+    "05_export_ae": {
+      "duration_s": 0.783,
+      "bytes_processed": 12475193,
+      "slot_ms": 920,
+      "statement": "SELECT",
+      "result_rows": 304273
+    },
+    "06_export_km": {
+      "duration_s": 0.708,
+      "bytes_processed": 12475193,
+      "slot_ms": 696,
+      "statement": "SELECT",
+      "result_rows": 304273
+    },
+    "07_training_info": {
+      "duration_s": 0.116,
+      "bytes_processed": 0,
+      "slot_ms": 3,
+      "statement": "SELECT",
+      "result_rows": 40
+    }
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "rate": 0.05,
+  "n_varying": 26,
+  "n_constant": 32
+}

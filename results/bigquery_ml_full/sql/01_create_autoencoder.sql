@@ -1,0 +1,4 @@
+CREATE OR REPLACE MODEL `anomally-detection-510612.dq_thesis`.mlf_ae
+OPTIONS (model_type = 'AUTOENCODER', activation_fn = 'RELU', hidden_units = [32, 16, 32],
+         batch_size = 512, learn_rate = 0.001, optimizer = 'ADAM', max_iterations = 40, early_stop = FALSE)
+AS SELECT f_num_price, f_num_freight_value, f_num_order_payment_value, f_num_payment_installments, f_num_product_weight_g, f_num_product_length_cm, f_num_product_height_cm, f_num_product_width_cm, f_num_product_photos_qty, f_dur_approve_lag_h, f_dur_carrier_days, f_dur_delivery_days, f_dur_estimated_days, f_dur_late_days, f_drv_freight_ratio, f_drv_payment_diff, f_drv_price_per_kg, f_drv_price_vs_category, f_time_purchase_hour, f_freq_order_status, f_freq_payment_type, f_freq_product_category, f_freq_customer_state, f_freq_seller_state, f_null_delivered_carrier_ts, f_null_delivered_customer_ts FROM `anomally-detection-510612.dq_thesis`.mlf_train
